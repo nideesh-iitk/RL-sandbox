@@ -40,8 +40,8 @@ def campaign(output,spec,incumbent=None,registry=None):
         state=train(directory/name,c,benchmark)
         entries.append({"run":name,"config":c.__dict__,"best":state["best"],"episodes_completed":state["episode"],"steps":state["steps"]})
         atomic_json(directory/"candidates.json",entries)
-    winner=max(entries,key=lambda x:(x["best"]["win_rate"],x["best"]["mean_return"]))
-    atomic_json(directory/"selection.json",{"winner":winner,"candidates":entries,"criterion":"validation win rate then mean unshaped return","max_episodes":budget,
+    winner=max(entries,key=lambda x:(x["best"].get("selection_score",x["best"]["win_rate"]),x["best"]["win_rate"],x["best"]["mean_return"]))
+    atomic_json(directory/"selection.json",{"winner":winner,"candidates":entries,"criterion":"minimum validation win rate across difficulties when robust validation enabled, then normal win rate and mean unshaped return","max_episodes":budget,
                                             "total_episodes":sum(e["episodes_completed"] for e in entries)})
     report=finalize(directory/winner["run"],incumbent,spec.get("minimum_gain",0.))
     if registry is not None:

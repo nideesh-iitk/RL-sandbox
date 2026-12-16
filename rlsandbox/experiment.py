@@ -28,6 +28,7 @@ class Config:
     curriculum: bool=False
     shaping_mode: str="visible"
     symmetry_augmentation: bool=False
+    robust_validation: bool=False
     def __post_init__(self):
         get_task(self.task)
         if self.symmetry_augmentation and self.task not in ("beacon","beacon-memory"): raise ValueError("Rotation symmetry is unsupported for this task")
@@ -90,8 +91,14 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
         stats=evaluate(task,policy,benchmark.validation)
         point={k:v for k,v in stats.items() if k not in ("per_episode","replays")}
         point.update(episode=state["episode"],steps=state["steps"])
+        if config.robust_validation:
+            hard=evaluate(task,model.act if not config.safety_filter else policy,benchmark.validation,"hard")
+            point["hard_win_rate"]=hard["win_rate"]
+            point["hard_mean_return"]=hard["mean_return"]
+            point["selection_score"]=min(point["win_rate"],hard["win_rate"])
         state["history"].append(point)
-        if state["best"] is None or (point["win_rate"],point["mean_return"])>(state["best"]["win_rate"],state["best"]["mean_return"]):
+        criteria=lambda p:(p.get("selection_score",p["win_rate"]),p["win_rate"],p["mean_return"])
+        if state["best"] is None or criteria(point)>criteria(state["best"]):
             state["best"]=point
             best_weights=[p.copy() for p in model.net.p]
         print(f'{task.key} episode {state["episode"]} steps {state["steps"]} validation {point["win_rate"]:.1%}',flush=True)
@@ -130,7 +137,7 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
         scheduled=episode%config.eval_every==0 or episode==config.episodes
         if scheduled:
             result=check()
-            state["streak"]=state["streak"]+1 if result["win_rate"]>=config.target else 0
+            state["streak"]=state["streak"]+1 if result.get("selection_score",result["win_rate"])>=config.target else 0
             if state["streak"]>=config.patience:
                 state["status"]="complete"; state["stop_reason"]="validation_target"
             elif episode>=config.episodes:
@@ -205,7 +212,7 @@ def main():
     re=sub.add_parser("resume"); re.add_argument("directory"); re.add_argument("--pause-at",type=int)
     fin=sub.add_parser("finalize"); fin.add_argument("directory"); fin.add_argument("--incumbent"); fin.add_argument("--minimum-gain",type=float,default=0.)
     new.add_argument("--safety-filter",action="store_true"); new.add_argument("--curriculum",action="store_true"); new.add_argument("--shaping-mode",choices=["visible","path"],default="visible")
-    new.add_argument("--symmetry-augmentation",action="store_true")
+    new.add_argument("--symmetry-augmentation",action="store_true"); new.add_argument("--robust-validation",action="store_true")
     args=vars(p.parse_args()); command=args.pop("command"); directory=args.pop("directory")
     if command=="train": pause=args.pop("pause_at"); train(directory,Config(**args),pause_at=pause)
     elif command=="resume": train(directory,resume=True,**args)

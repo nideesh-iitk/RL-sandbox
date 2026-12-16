@@ -1,0 +1,51 @@
+{
+  "beacon-v01.npz": {
+    "task": "beacon",
+    "safety_filter": false,
+    "status": "retained incumbent",
+    "benchmark": null,
+    "sha256": "def3b491aa228e4638854665e690aca9c5c939462ca2cb85e607a043947ce60f"
+  },
+  "beacon-v02.npz": {
+    "task": "beacon",
+    "safety_filter": false,
+    "status": "rejected challenger",
+    "benchmark": "v02-beacon.json",
+    "sha256": "c32cb2a8b09f5b5be2b79fcb86afce7bce5e7c45212d2794d54a90eabae4b768"
+  },
+  "orbital-v02.npz": {
+    "task": "orbital",
+    "safety_filter": false,
+    "status": "trained experimental model",
+    "benchmark": "v02-orbital.json",
+    "sha256": "c1306f57660bf2316ab40ddaab05a12d3c3c42f3d7e46a4ce3c3b5df7499de66"
+  },
+  "beacon-v03-filtered.npz": {
+    "task": "beacon",
+    "safety_filter": true,
+    "status": "rejected challenger",
+    "benchmark": "v03-beacon.json",
+    "sha256": "007fe4b56d3ae7a7ace4e1e1aa47fcb34df2cc19cec69a3f13fc40881966eb2c"
+  },
+  "beacon-v03-path-experimental.npz": {
+    "task": "beacon",
+    "safety_filter": true,
+    "status": "validation-only candidate",
+    "benchmark": null,
+    "sha256": "ff823bdcf8efcf2357be4ac94da3d0c6a388cb15883044eb1295062cd1967794"
+  },
+  "beacon-memory-v04.npz": {
+    "task": "beacon-memory",
+    "safety_filter": true,
+    "status": "selected visit-memory model",
+    "benchmark": "v04-memory.json",
+    "sha256": "a2bb3027c3e75d52a7be73b15af2b0cd598876f0a49948259b563c555d25a872"
+  },
+  "beacon-memory-v04-unaugmented.npz": {
+    "task": "beacon-memory",
+    "safety_filter": true,
+    "status": "validation-only candidate",
+    "benchmark": null,
+    "sha256": "2972cc4bd52e3b1b01c6b1a50ef94f61724fe50600efab554185097b02a513c8"
+  }
+}

@@ -137,3 +137,32 @@ Reproduce a recorded evaluation using the published weights and manifest:
 python -m rlsandbox.verify models/beacon-v03-filtered.npz benchmarks/v03-beacon.json --safety-filter --split test
 ```
 This is a verification run on a known benchmark, not independent new test evidence.
+
+## Verified v0.4: visit-memory agent
+
+Both v0.4 candidates used the same game, visit-memory observation, safety filtering, and training-only shortest-path shaping. The rotated candidate tied the unaugmented run at 95.8% normal validation wins and won the raw-return tie-break. It used 142,883 interactions compared with 190,237 for the other run, but the seeds and budgets differed, so this is **not a controlled causal measure of augmentation speedup**.
+
+Final benchmark (256 normal and 256 hard maps, disjoint from prior benchmarks):
+
+| Policy | Normal | Hard |
+|---|---:|---:|
+| v0.1 original policy, observation-prefix projection | 82.0% | 66.4% |
+| v0.4 visit-memory hybrid DQN | 91.4% | 77.3% |
+| v0.4 weights, filter disabled | 55.1% | 39.1% |
+| Random with filter | 31.6% | 31.2% |
+| Memory-aware heuristic | 99.2% | 96.5% |
+
+Paired improvement over the original model: +9.4 percentage points normal (95% map-bootstrap interval +4.7 to +14.5); +10.9 points hard (+4.7 to +17.2). This passes the comparison gate against the old model, **not against the stronger memory-aware heuristic**. The task observation changed, so the v0.4 model is retained in its own policy family; it did not replace the old Beacon registry champion.
+
+Play or reproduce the result:
+```sh
+python -m rlsandbox.play --task beacon-memory --checkpoint models/beacon-memory-v04.npz --safety-filter
+python -m rlsandbox.verify models/beacon-memory-v04.npz benchmarks/v04-memory.json --safety-filter
+```
+Download the standalone HTML files in `results/dashboards/` and open locally to inspect real replays. GitHub renders HTML source rather than executing it.
+
+### Robust validation
+
+`--robust-validation` selects using the minimum normal/hard validation win rate (then normal win rate and raw return), with both difficulties derived strictly from validation seed maps. The target stopping condition uses this minimum as well. This option is being investigated to improve hard-map generalization.
+
+The GitHub Actions workflow runs the unit suite on Python 3.10 and 3.12; local regression results are available in the experiment records.

@@ -93,3 +93,14 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(len(record["candidates"]),2)
             self.assertEqual(len(list(output.glob("*/final.json"))),1)
             self.assertLessEqual(record["total_episodes"],2)
+
+class RobustValidationTests(unittest.TestCase):
+    def test_robust_checkpoint_scores(self):
+        task=get_task("orbital")
+        cfg=Config(task=task.key,episodes=2,eval_every=1,patience=100,capacity=64,batch=8,warmup=8,hidden=8,robust_validation=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            state=train(Path(tmp)/"run",cfg,small_bench(task))
+            for point in state["history"]:
+                self.assertEqual(point["selection_score"],min(point["win_rate"],point["hard_win_rate"]))
+            expected=max(state["history"],key=lambda p:(p["selection_score"],p["win_rate"],p["mean_return"]))
+            self.assertEqual(state["best"],expected)

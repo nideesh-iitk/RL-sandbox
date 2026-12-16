@@ -1,0 +1,132 @@
+{
+  "winner": {
+    "run": "v04-rotated",
+    "config": {
+      "task": "beacon-memory",
+      "seed": 17,
+      "episodes": 10000,
+      "eval_every": 400,
+      "target": 0.95,
+      "patience": 3,
+      "shaping": 0.15,
+      "lr": 0.0005,
+      "gamma": 0.97,
+      "hidden": 96,
+      "capacity": 20000,
+      "batch": 64,
+      "update_every": 2,
+      "target_every": 400,
+      "warmup": 256,
+      "safety_filter": true,
+      "curriculum": false,
+      "shaping_mode": "path",
+      "symmetry_augmentation": true
+    },
+    "best": {
+      "episodes": 96,
+      "wins": 92,
+      "win_rate": 0.9583333333333334,
+      "win_ci95": [
+        0.8977165749246647,
+        0.9836795565475875
+      ],
+      "outcomes": {
+        "win": 92,
+        "timeout": 4
+      },
+      "mean_return": 0.7154166666666666,
+      "mean_steps": 7.583333333333333,
+      "episode": 4800,
+      "steps": 106623
+    },
+    "episodes": 8400,
+    "steps": 142883
+  },
+  "candidates": [
+    {
+      "run": "v04-memory",
+      "config": {
+        "task": "beacon-memory",
+        "seed": 31,
+        "episodes": 11000,
+        "eval_every": 400,
+        "target": 0.95,
+        "patience": 3,
+        "shaping": 0.15,
+        "lr": 0.0005,
+        "gamma": 0.97,
+        "hidden": 96,
+        "capacity": 20000,
+        "batch": 64,
+        "update_every": 2,
+        "target_every": 400,
+        "warmup": 256,
+        "safety_filter": true,
+        "curriculum": false,
+        "shaping_mode": "path"
+      },
+      "best": {
+        "episodes": 96,
+        "wins": 92,
+        "win_rate": 0.9583333333333334,
+        "win_ci95": [
+          0.8977165749246647,
+          0.9836795565475875
+        ],
+        "outcomes": {
+          "win": 92,
+          "timeout": 4
+        },
+        "mean_return": 0.6880729166666666,
+        "mean_steps": 8.364583333333334,
+        "episode": 10800,
+        "steps": 188556
+      },
+      "episodes": 11000,
+      "steps": 190237
+    },
+    {
+      "run": "v04-rotated",
+      "config": {
+        "task": "beacon-memory",
+        "seed": 17,
+        "episodes": 10000,
+        "eval_every": 400,
+        "target": 0.95,
+        "patience": 3,
+        "shaping": 0.15,
+        "lr": 0.0005,
+        "gamma": 0.97,
+        "hidden": 96,
+        "capacity": 20000,
+        "batch": 64,
+        "update_every": 2,
+        "target_every": 400,
+        "warmup": 256,
+        "safety_filter": true,
+        "curriculum": false,
+        "shaping_mode": "path",
+        "symmetry_augmentation": true
+      },
+      "best": {
+        "episodes": 96,
+        "wins": 92,
+        "win_rate": 0.9583333333333334,
+        "win_ci95": [
+          0.8977165749246647,
+          0.9836795565475875
+        ],
+        "outcomes": {
+          "win": 92,
+          "timeout": 4
+        },
+        "mean_return": 0.7154166666666666,
+        "mean_steps": 7.583333333333333,
+        "episode": 4800,
+        "steps": 106623
+      },
+      "episodes": 8400,
+      "steps": 142883
+    }
+  ]
+}
