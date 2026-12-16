@@ -18,3 +18,5 @@
 
 ## Promotion rules
 Retain earlier checkpoints. Choose on validation only. Require a fresh final benchmark version for each promotion decision, verify the candidate/previous champion hashes and report uncertainty on paired map outcomes. Never describe a rejected challenger or cross-task change as a promoted champion. Never use the opened test results to select which candidate receives that same test.
+
+- **v0.7 chess track:** standard chess move generation, full-game self-play baseline, endgame-specific afterstate RL and reward-driven policy search, legal-game replay dashboard and bounded chess candidate campaigns. Next chess focus: stronger full-game self-play/search, calibrated engine comparisons, and broader endgame/tactical curricula.

@@ -235,3 +235,7 @@ python -m rlsandbox.registry seed runs/champions beacon-memory models/beacon-mem
 python -m rlsandbox.campaign examples/beacon_memory_champion_campaign.json runs/v07-search --registry runs/champions
 ```
 The example specifies four candidates, at most 20,000 total episodes and 400,000 training interactions, and a new benchmark not run during the v0.6 development. Treat it as consumed after its final evaluation. It is a public reproducibility manifest, not a secret holdout.
+
+## v0.7 — chess
+
+Chess is now supported by a specialized variable-action trainer, full legal-move engine, full-board self-play experiment, and focused KQK endgame curriculum. See [CHESS.md](CHESS.md) for training commands, saved models, independent evaluation results, offline game replays and current limitations. The endgame model reached 93.8% checkmates against random defense and 84.4% against deliberate defensive play on fresh sets; full-board play is still weak. No Elo is claimed.

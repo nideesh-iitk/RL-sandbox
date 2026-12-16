@@ -1,0 +1,26 @@
+{
+  "kqk-v01": {
+    "path": "models/chess/kqk-v01.npz",
+    "model_type": "dqn",
+    "status": "rejected on validation; final benchmark not opened",
+    "sha256": "1827876b6bfca2ee5585263ecc98bf7b225e3713e938b29c15dd237d25ce6305"
+  },
+  "kqk-v02": {
+    "path": "models/chess/kqk-v02.npz",
+    "model_type": "residual",
+    "status": "learned candidate; strong defensive gain, normal gain uncertain; no automatic promotion",
+    "sha256": "7cd846154b51c459d8d2f238ab1fe1683f1dce869a99cc944472aaef98ecdf86"
+  },
+  "kqk-search": {
+    "path": "models/chess/kqk-search.npz",
+    "model_type": "search",
+    "status": "rejected: normal final regression",
+    "sha256": "a7a66cf24a73207f1467d8e3e79fa0a3d955f0ad9b001871f0b6e7ba20a83e61"
+  },
+  "full-v01": {
+    "path": "models/chess/full-v01.npz",
+    "model_type": "dqn",
+    "status": "exploratory full-game self-play model, below heuristic baseline",
+    "sha256": "e3ff17103dc96b8eb7c7f523f883a644214586d3194131d879a5bc9febeca8dc"
+  }
+}
