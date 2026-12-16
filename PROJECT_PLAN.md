@@ -6,8 +6,9 @@
 - **v0.3:** bounded campaign specifications, policy bundles, champion registry, visible-action filtering, curriculum, training-only path shaping, and retained rejected candidates.
 - **v0.4:** visit-memory observation variant, rotational replay augmentation, fresh benchmark improvement over v0.1 on the same maps, experiment evidence and downloadable dashboards.
 
+- **v0.5:** robust validation and mixed-difficulty curriculum; real paired promotion of v0.5 visit-memory model over v0.4 on a new joint benchmark; interaction budgets.
+
 ## Next
-- Robust model selection on normal and hard validation maps; compare to a frozen visit-memory incumbent with new final maps.
 - Run controlled multi-seed ablations to distinguish observation, filtering, path feedback and augmentation effects.
 - Time/step budgets in addition to episode budgets; campaign restart, job queue and compute tracking.
 - Additional original games with different observation and action spaces; implement PPO/actor-critic and compare against DQN where appropriate.

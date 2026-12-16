@@ -166,3 +166,32 @@ Download the standalone HTML files in `results/dashboards/` and open locally to 
 `--robust-validation` selects using the minimum normal/hard validation win rate (then normal win rate and raw return), with both difficulties derived strictly from validation seed maps. The target stopping condition uses this minimum as well. This option is being investigated to improve hard-map generalization.
 
 The GitHub Actions workflow runs the unit suite on Python 3.10 and 3.12; local regression results are available in the experiment records.
+
+## Verified v0.5 — promoted robust visit-memory model
+
+The robust-selection candidate used the same visit-memory task, filtering, path-potential rewards and rotational replay augmentation, plus mixed-difficulty curriculum and checkpoint selection using both normal and hard validation performance.
+
+A **new** 384-map normal test and 384-map hard benchmark compared it against the frozen v0.4 model with its original filtering configuration.
+
+| Policy | Normal | Hard |
+|---|---:|---:|
+| Previous v0.4 incumbent | 87.5% | 76.0% |
+| New v0.5 hybrid DQN | 94.5% | 85.2% |
+| v0.5 weights without filter | 59.1% | 39.8% |
+| Random with filter | 30.2% | 30.2% |
+| Memory-aware heuristic | 99.5% | 96.9% |
+
+Paired improvement over the v0.4 policy: +7.0 percentage points normal (95% map-bootstrap interval +3.6 to +10.4), +9.1 points hard (+4.7 to +13.3). **The registry promoted v0.5 within the same task family.** The old model is retained and the promotion evidence is in `results/v05-promotion.json`. This is not a controlled attribution study, and neither model beats the stronger heuristic. Do not reuse the v0.5 final maps as an independent new benchmark.
+
+```sh
+python -m rlsandbox.play --task beacon-memory --checkpoint models/beacon-memory-v05.npz --safety-filter
+python -m rlsandbox.verify models/beacon-memory-v05.npz benchmarks/v05-memory.json --safety-filter
+```
+
+`models/index.json` specifies task, filtering, SHA-256 and status for each checkpoint. `models/champions.json` identifies retained champions. The HTML dashboard in `results/dashboards/beacon-memory-v05.html` can be downloaded and opened in a browser.
+
+### Interaction budgets
+
+Pass `--interaction-budget N` to cap environment actions during training. The trainer stops before starting an episode that could exceed the budget, so it may leave up to one episode's worth of unused budget; evaluation interactions are separate. Campaign specs can optionally define `max_interactions` as a hard upper bound across candidates, in addition to `max_episodes`.
+
+All 24 local unit/integration tests passed. The GitHub workflow was committed but no workflow run had yet been observed; local results are not a claim of successful hosted CI.

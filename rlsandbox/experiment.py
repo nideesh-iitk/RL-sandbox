@@ -29,8 +29,10 @@ class Config:
     shaping_mode: str="visible"
     symmetry_augmentation: bool=False
     robust_validation: bool=False
+    interaction_budget: int|None=None
     def __post_init__(self):
         get_task(self.task)
+        if self.interaction_budget is not None and self.interaction_budget<1: raise ValueError("Interaction budget must be positive")
         if self.symmetry_augmentation and self.task not in ("beacon","beacon-memory"): raise ValueError("Rotation symmetry is unsupported for this task")
         if self.shaping_mode not in ("visible","path") or (self.shaping_mode=="path" and self.task not in ("beacon","beacon-memory")): raise ValueError("Unsupported shaping mode")
         if min(self.episodes,self.eval_every,self.patience,self.hidden,self.capacity,self.batch,self.update_every,self.target_every)<1 or self.warmup<0 or self.seed<0: raise ValueError("Invalid integer configuration")
@@ -119,6 +121,11 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
             if fraction<=.15: difficulty="easy"
             elif fraction>.65 and rng.random()<.25: difficulty="hard"
         env=task.make(int(rng.integers(benchmark.train_low,benchmark.train_high)),difficulty)
+        if config.interaction_budget is not None and config.interaction_budget-state["steps"]<env.max_steps:
+            # Do not start an episode that could exceed the budget. Never truncate a game
+            # or save an ambiguous mid-episode state.
+            if state["history"][-1]["episode"]!=state["episode"]: check()
+            state["status"]="complete";state["stop_reason"]="interaction_budget";persist();break
         potential=path_potential(task,env) if config.shaping_mode=="path" else task.potential
         obs=env.observe(); epsilon=max(.05,1-.95*(episode-1)/max(1,config.episodes*.7))
         for _ in range(env.max_steps):
@@ -212,7 +219,7 @@ def main():
     re=sub.add_parser("resume"); re.add_argument("directory"); re.add_argument("--pause-at",type=int)
     fin=sub.add_parser("finalize"); fin.add_argument("directory"); fin.add_argument("--incumbent"); fin.add_argument("--minimum-gain",type=float,default=0.)
     new.add_argument("--safety-filter",action="store_true"); new.add_argument("--curriculum",action="store_true"); new.add_argument("--shaping-mode",choices=["visible","path"],default="visible")
-    new.add_argument("--symmetry-augmentation",action="store_true"); new.add_argument("--robust-validation",action="store_true")
+    new.add_argument("--symmetry-augmentation",action="store_true"); new.add_argument("--robust-validation",action="store_true"); new.add_argument("--interaction-budget",type=int)
     args=vars(p.parse_args()); command=args.pop("command"); directory=args.pop("directory")
     if command=="train": pause=args.pop("pause_at"); train(directory,Config(**args),pause_at=pause)
     elif command=="resume": train(directory,resume=True,**args)

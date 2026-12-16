@@ -37,7 +37,7 @@
   "beacon-memory-v04.npz": {
     "task": "beacon-memory",
     "safety_filter": true,
-    "status": "selected visit-memory model",
+    "status": "previous visit-memory incumbent, retained",
     "benchmark": "v04-memory.json",
     "sha256": "a2bb3027c3e75d52a7be73b15af2b0cd598876f0a49948259b563c555d25a872"
   },
@@ -47,5 +47,12 @@
     "status": "validation-only candidate",
     "benchmark": null,
     "sha256": "2972cc4bd52e3b1b01c6b1a50ef94f61724fe50600efab554185097b02a513c8"
+  },
+  "beacon-memory-v05.npz": {
+    "task": "beacon-memory",
+    "safety_filter": true,
+    "status": "promoted visit-memory champion",
+    "benchmark": "v05-memory.json",
+    "sha256": "e50156089ea6ef16eda5b366b6504e78168ed2a795fe0e870fda61404e1d007f"
   }
 }

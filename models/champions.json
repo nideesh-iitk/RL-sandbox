@@ -1,0 +1,10 @@
+{
+  "beacon": {
+    "checkpoint": "beacon-v01.npz",
+    "safety_filter": false
+  },
+  "beacon-memory": {
+    "checkpoint": "beacon-memory-v05.npz",
+    "safety_filter": true
+  }
+}

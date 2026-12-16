@@ -20,6 +20,9 @@ def campaign(output,spec,incumbent=None,registry=None):
     budget=spec["max_episodes"]
     if not isinstance(budget,int) or budget<sum(c.episodes for c in candidates): raise ValueError("Campaign exceeds total episode budget")
     task=get_task(base.task)
+    max_steps=task.make(0,"normal").max_steps
+    maximum_interactions=sum(min(c.episodes*max_steps,c.interaction_budget if c.interaction_budget is not None else c.episodes*max_steps) for c in candidates)
+    if "max_interactions" in spec and (not isinstance(spec["max_interactions"],int) or maximum_interactions>spec["max_interactions"]): raise ValueError("Campaign exceeds total interaction budget")
     benchmark=Benchmark.from_dict(spec["benchmark"]) if "benchmark" in spec else default_benchmark(task)
     if registry is not None:
         from .registry import champion
@@ -42,7 +45,7 @@ def campaign(output,spec,incumbent=None,registry=None):
         atomic_json(directory/"candidates.json",entries)
     winner=max(entries,key=lambda x:(x["best"].get("selection_score",x["best"]["win_rate"]),x["best"]["win_rate"],x["best"]["mean_return"]))
     atomic_json(directory/"selection.json",{"winner":winner,"candidates":entries,"criterion":"minimum validation win rate across difficulties when robust validation enabled, then normal win rate and mean unshaped return","max_episodes":budget,
-                                            "total_episodes":sum(e["episodes_completed"] for e in entries)})
+                                            "total_episodes":sum(e["episodes_completed"] for e in entries),"max_interactions":spec.get("max_interactions"),"total_interactions":sum(e["steps"] for e in entries)})
     report=finalize(directory/winner["run"],incumbent,spec.get("minimum_gain",0.))
     if registry is not None:
         from .registry import promote

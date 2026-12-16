@@ -104,3 +104,14 @@ class RobustValidationTests(unittest.TestCase):
                 self.assertEqual(point["selection_score"],min(point["win_rate"],point["hard_win_rate"]))
             expected=max(state["history"],key=lambda p:(p["selection_score"],p["win_rate"],p["mean_return"]))
             self.assertEqual(state["best"],expected)
+
+class InteractionBudgetTests(unittest.TestCase):
+    def test_budget_is_hard_cap(self):
+        task=get_task("orbital")
+        cfg=Config(task=task.key,episodes=20,eval_every=20,patience=100,capacity=64,batch=8,warmup=8,hidden=8,interaction_budget=60)
+        with tempfile.TemporaryDirectory() as tmp:
+            state=train(Path(tmp)/"run",cfg,small_bench(task))
+            self.assertLessEqual(state["steps"],60)
+            self.assertEqual(state["status"],"complete")
+            self.assertEqual(state["stop_reason"],"interaction_budget")
+            self.assertEqual(state["history"][-1]["episode"],state["episode"])
