@@ -115,3 +115,31 @@ class InteractionBudgetTests(unittest.TestCase):
             self.assertEqual(state["status"],"complete")
             self.assertEqual(state["stop_reason"],"interaction_budget")
             self.assertEqual(state["history"][-1]["episode"],state["episode"])
+
+class WarmStartTests(unittest.TestCase):
+    def test_warm_start_init(self):
+        task=get_task("orbital")
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); weights=root/"warm.npz"; source=DQN(task.observation_dim,task.actions,seed=5,hidden=8);source.save(weights)
+            cfg=Config(task=task.key,episodes=1,eval_every=1,capacity=64,batch=8,hidden=8,interaction_budget=1)
+            state=train(root/"run",cfg,small_bench(task),warm_start=weights)
+            self.assertEqual(state["episode"],0);self.assertEqual(state["steps"],0)
+            model,metadata=DQN.load_training(root/"run"/"training.npz")
+            self.assertEqual(model.count,0);self.assertEqual(model.net.t,0)
+            self.assertIsNotNone(metadata["warm_start_sha256"])
+            for a,b in zip(model.net.p,source.net.p): np.testing.assert_array_equal(a,b)
+
+    def test_registry_warmstart_campaign(self):
+        from rlsandbox.campaign import campaign
+        from rlsandbox.registry import seed,sha
+        task=get_task("orbital")
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);weights=root/"initial.npz";DQN(task.observation_dim,task.actions,seed=2,hidden=8).save(weights)
+            reg=root/"registry";seed(reg,task.key,weights)
+            spec={"base":{"task":task.key,"episodes":1,"eval_every":1,"hidden":8,"capacity":64,"batch":8,"interaction_budget":45},
+                  "grid":{"seed":[1,2]},"max_episodes":2,"max_interactions":90,"warm_start":True,"benchmark":small_bench(task).serialize()}
+            out=root/"campaign";report=campaign(out,spec,registry=reg)
+            self.assertEqual(report["warm_start_sha256"],sha(weights))
+            self.assertEqual(report["incumbent_sha256"],sha(weights))
+            self.assertTrue((out/"promotion.json").exists())
+            with self.assertRaises(ValueError): campaign(root/"repeat",spec,registry=reg)

@@ -30,8 +30,13 @@ class Config:
     symmetry_augmentation: bool=False
     robust_validation: bool=False
     interaction_budget: int|None=None
+    epsilon_start: float=1.
+    epsilon_end: float=.05
+    epsilon_decay_fraction: float=.7
+    hard_mix: float=0.
     def __post_init__(self):
         get_task(self.task)
+        if not 0<=self.epsilon_end<=self.epsilon_start<=1 or not 0<self.epsilon_decay_fraction<=1 or not 0<=self.hard_mix<=1: raise ValueError("Invalid exploration or hard-map mix")
         if self.interaction_budget is not None and self.interaction_budget<1: raise ValueError("Interaction budget must be positive")
         if self.symmetry_augmentation and self.task not in ("beacon","beacon-memory"): raise ValueError("Rotation symmetry is unsupported for this task")
         if self.shaping_mode not in ("visible","path") or (self.shaping_mode=="path" and self.task not in ("beacon","beacon-memory")): raise ValueError("Unsupported shaping mode")
@@ -60,10 +65,10 @@ def code_fingerprint():
 def policy_for(task,model,config):
     return (lambda obs:model.act(obs,mask=allowed_actions(task,obs))) if config.safety_filter else model.act
 
-def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
+def train(directory,config=None,benchmark=None,resume=False,pause_at=None,warm_start=None):
     directory=Path(directory)
     if resume:
-        if config is not None or benchmark is not None: raise ValueError("Resume uses stored configuration and benchmark")
+        if config is not None or benchmark is not None or warm_start is not None: raise ValueError("Resume uses stored configuration and benchmark")
         if (directory/"final.json").exists(): raise ValueError("Finalized run cannot continue training")
         model,state=DQN.load_training(directory/"training.npz")
         config=Config(**state["config"]); benchmark=Benchmark.from_dict(state["benchmark"])
@@ -77,10 +82,23 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
         config=config or Config()
         task=get_task(config.task); benchmark=benchmark or default_benchmark(task)
         if benchmark.task!=task.key or benchmark.task_version!=task.version: raise ValueError("Benchmark task mismatch")
-        directory.mkdir(parents=True,exist_ok=False)
+        source_hash=None
         model=DQN(task.observation_dim,task.actions,config.seed,config.hidden,config.capacity)
+        if warm_start is not None:
+            source=Path(warm_start)
+            if source.is_dir():
+                from .registry import load_bundle
+                meta,_=load_bundle(source)
+                if meta["task"]!=task.key: raise ValueError("Warm-start task mismatch")
+                source=source/"weights.npz"
+            previous=DQN.load(source)
+            if previous.obs_dim!=task.observation_dim or previous.actions!=task.actions or previous.hidden!=config.hidden: raise ValueError("Warm-start dimensions do not match config")
+            # Reset optimizer/replay deliberately; full exact resume is a separate operation.
+            model.net.p=[p.copy() for p in previous.net.p];model.sync()
+            source_hash=digest(source)
+        directory.mkdir(parents=True,exist_ok=False)
         rng=np.random.default_rng(config.seed)
-        state=dict(config=asdict(config),code_fingerprint=code_fingerprint(),numpy_version=np.__version__,benchmark=benchmark.serialize(),benchmark_hash=benchmark.fingerprint,episode=0,steps=0,streak=0,history=[],best=None,status="running")
+        state=dict(config=asdict(config),warm_start_sha256=source_hash,code_fingerprint=code_fingerprint(),numpy_version=np.__version__,benchmark=benchmark.serialize(),benchmark_hash=benchmark.fingerprint,episode=0,steps=0,streak=0,history=[],best=None,status="running")
         best_weights=[p.copy() for p in model.net.p]
     task=get_task(config.task)
     if state["benchmark_hash"]!=benchmark.fingerprint or benchmark.task_version!=task.version: raise ValueError("Manifest mismatch")
@@ -120,6 +138,7 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
             # Ensure the schedule is reproducible on resume; no validation/test map enters training.
             if fraction<=.15: difficulty="easy"
             elif fraction>.65 and rng.random()<.25: difficulty="hard"
+        if difficulty=="normal" and config.hard_mix and rng.random()<config.hard_mix: difficulty="hard"
         env=task.make(int(rng.integers(benchmark.train_low,benchmark.train_high)),difficulty)
         if config.interaction_budget is not None and config.interaction_budget-state["steps"]<env.max_steps:
             # Do not start an episode that could exceed the budget. Never truncate a game
@@ -127,7 +146,7 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
             if state["history"][-1]["episode"]!=state["episode"]: check()
             state["status"]="complete";state["stop_reason"]="interaction_budget";persist();break
         potential=path_potential(task,env) if config.shaping_mode=="path" else task.potential
-        obs=env.observe(); epsilon=max(.05,1-.95*(episode-1)/max(1,config.episodes*.7))
+        obs=env.observe(); epsilon=max(config.epsilon_end,config.epsilon_start-(config.epsilon_start-config.epsilon_end)*(episode-1)/max(1,config.episodes*config.epsilon_decay_fraction))
         for _ in range(env.max_steps):
             a=model.act(obs,epsilon,mask=mask_fn(obs) if mask_fn else None)
             phi=potential(obs)
@@ -187,6 +206,7 @@ def finalize(directory,baseline_checkpoint=None,minimum_gain=0.):
             "checkpoint_sha256":digest(directory/"best.npz"),"best_validation":state["best"],"splits":{}}
     policy=policy_for(task,candidate,config)
     report["config"]=asdict(config)
+    report["warm_start_sha256"]=state.get("warm_start_sha256")
     for name,difficulty in [("test","normal"),("stress","hard")]:
         results=compare(task,policy,getattr(benchmark,name),difficulty)
         if config.safety_filter:
@@ -219,9 +239,13 @@ def main():
     re=sub.add_parser("resume"); re.add_argument("directory"); re.add_argument("--pause-at",type=int)
     fin=sub.add_parser("finalize"); fin.add_argument("directory"); fin.add_argument("--incumbent"); fin.add_argument("--minimum-gain",type=float,default=0.)
     new.add_argument("--safety-filter",action="store_true"); new.add_argument("--curriculum",action="store_true"); new.add_argument("--shaping-mode",choices=["visible","path"],default="visible")
+    new.add_argument("--benchmark",help="Path to a versioned benchmark JSON manifest"); new.add_argument("--warm-start"); new.add_argument("--epsilon-start",type=float,default=1.); new.add_argument("--epsilon-end",type=float,default=.05); new.add_argument("--epsilon-decay-fraction",type=float,default=.7); new.add_argument("--hard-mix",type=float,default=0.)
     new.add_argument("--symmetry-augmentation",action="store_true"); new.add_argument("--robust-validation",action="store_true"); new.add_argument("--interaction-budget",type=int)
     args=vars(p.parse_args()); command=args.pop("command"); directory=args.pop("directory")
-    if command=="train": pause=args.pop("pause_at"); train(directory,Config(**args),pause_at=pause)
+    if command=="train":
+        pause=args.pop("pause_at");warm=args.pop("warm_start");manifest=args.pop("benchmark")
+        benchmark=Benchmark.from_dict(json.loads(Path(manifest).read_text())) if manifest else None
+        train(directory,Config(**args),benchmark,pause_at=pause,warm_start=warm)
     elif command=="resume": train(directory,resume=True,**args)
     else: finalize(directory,args["incumbent"],args["minimum_gain"])
 

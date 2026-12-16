@@ -8,6 +8,8 @@
 
 - **v0.5:** robust validation and mixed-difficulty curriculum; real paired promotion of v0.5 visit-memory model over v0.4 on a new joint benchmark; interaction budgets.
 
+- **v0.6:** warm-start campaigns, configurable exploration and hard-map mix, two successive real same-family promotions, CLI benchmark loading and interaction budgets.
+
 ## Next
 - Run controlled multi-seed ablations to distinguish observation, filtering, path feedback and augmentation effects.
 - Time/step budgets in addition to episode budgets; campaign restart, job queue and compute tracking.

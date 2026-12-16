@@ -195,3 +195,43 @@ python -m rlsandbox.verify models/beacon-memory-v05.npz benchmarks/v05-memory.js
 Pass `--interaction-budget N` to cap environment actions during training. The trainer stops before starting an episode that could exceed the budget, so it may leave up to one episode's worth of unused budget; evaluation interactions are separate. Campaign specs can optionally define `max_interactions` as a hard upper bound across candidates, in addition to `max_episodes`.
 
 All 24 local unit/integration tests passed. The GitHub workflow was committed but no workflow run had yet been observed; local results are not a claim of successful hosted CI.
+
+### Continue learning from a champion
+
+A new candidate can initialize from a compatible published model or registry bundle:
+```sh
+python -m rlsandbox.experiment train runs/fine-tune --task beacon-memory --hidden 96 --warm-start models/beacon-memory-v05.npz --safety-filter --robust-validation --symmetry-augmentation --shaping-mode path --epsilon-start 0.2 --epsilon-end 0.02 --lr 0.00015 --hard-mix 0.6 --episodes 5000 --interaction-budget 100000
+```
+
+Use a **fresh manifest** for a new promotion claim (pass `--benchmark fresh-manifest.json` to the CLI, pass a Benchmark to `train()` programmatically, or provide a manifest in a campaign JSON spec). The simple CLI above uses the default already-opened reproducibility benchmark. In a registry-backed campaign spec, set `"warm_start": true` to initialize each candidate from the current champion. Warm-start copies compatible weights and resets the optimizer/replay intentionally; it does not pretend to be exact interrupted-run resumption. The source weight hash is recorded. Exploration start/end/decay and the proportion of hard training maps are configurable, so fine-tuning need not begin again with 100% random exploration.
+
+## Verified v0.6 — train from champion and promote again
+
+A new candidate warm-started from v0.5, reduced exploration and learning rate, and trained on a 60% hard-map mixture. The fixed budget was 5,000 episodes / 100,000 environment interactions. It stopped early at 3,250 episodes and 33,041 interactions when the minimum of normal and hard validation win rates reached at least 92% at three consecutive checks. The selected checkpoint (episode 3,000) had 96.9% normal and 95.3% hard validation wins.
+
+Fresh v0.6 benchmark: 384 test maps and 384 hard maps.
+
+| Policy | Normal | Hard |
+|---|---:|---:|
+| v0.5 incumbent | 95.8% | 87.8% |
+| **v0.6 champion** | **97.9%** | **89.8%** |
+| v0.6 filter disabled | 69.5% | 45.6% |
+| Filtered random | 28.1% | 28.6% |
+| Memory-aware heuristic | 99.0% | 96.4% |
+
+Paired normal gain +2.1 percentage points (95% map-bootstrap interval +0.3 to +4.2); hard gain +2.1 points (interval −1.0 to +5.5). The hard gain is not statistically established, but the configured gate requires only no observed hard regression and statistically positive normal improvement. The candidate was **promoted** by that gate. The heuristics remain stronger; the result is not evidence that filtering, warm start or hard mixing individually caused the improvement. Independent training-seed uncertainty remains unmeasured.
+
+The public model index now points to v0.6 for the visit-memory task. All earlier versions remain available.
+```sh
+python -m rlsandbox.play --task beacon-memory --checkpoint models/beacon-memory-v06.npz --safety-filter
+python -m rlsandbox.verify models/beacon-memory-v06.npz benchmarks/v06-memory.json --safety-filter
+```
+
+The latest local suite has 26 passing tests, including warm-start campaigns with registry rejection and benchmark-reuse guards.
+
+To run a new automated campaign from the latest champion after cloning:
+```sh
+python -m rlsandbox.registry seed runs/champions beacon-memory models/beacon-memory-v06.npz --safety-filter
+python -m rlsandbox.campaign examples/beacon_memory_champion_campaign.json runs/v07-search --registry runs/champions
+```
+The example specifies four candidates, at most 20,000 total episodes and 400,000 training interactions, and a new benchmark not run during the v0.6 development. Treat it as consumed after its final evaluation. It is a public reproducibility manifest, not a secret holdout.

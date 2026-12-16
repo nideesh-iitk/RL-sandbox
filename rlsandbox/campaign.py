@@ -5,7 +5,7 @@ from .experiment import Config,train,finalize,atomic_json
 from .tasks import get_task
 from .benchmark import Benchmark,default_benchmark
 
-ALLOWED_GRID=("seed","shaping","lr","hidden","gamma","update_every","target_every","safety_filter","curriculum","shaping_mode","symmetry_augmentation")
+ALLOWED_GRID=("seed","shaping","lr","hidden","gamma","update_every","target_every","safety_filter","curriculum","shaping_mode","symmetry_augmentation","epsilon_start","epsilon_end","epsilon_decay_fraction","hard_mix")
 
 def campaign(output,spec,incumbent=None,registry=None):
     base=Config(**spec.get("base",{}))
@@ -35,12 +35,14 @@ def campaign(output,spec,incumbent=None,registry=None):
             new_seeds=set(benchmark.test)|set(benchmark.stress)
             if benchmark.fingerprint in previous or any(new_seeds.intersection(e.get("final_seeds",[])) for e in previous.values()):
                 raise ValueError("Registry benchmark already used; supply fresh final seeds")
+    warm_start=incumbent if spec.get("warm_start",False) else None
+    if spec.get("warm_start",False) and incumbent is None: raise ValueError("Warm-start campaign requires an incumbent")
     directory=Path(output); directory.mkdir(parents=True,exist_ok=False)
     atomic_json(directory/"spec.json",{**spec,"benchmark":benchmark.serialize()})
     entries=[]
     for i,c in enumerate(candidates):
         name=f"candidate-{i:03d}"
-        state=train(directory/name,c,benchmark)
+        state=train(directory/name,c,benchmark,warm_start=warm_start)
         entries.append({"run":name,"config":c.__dict__,"best":state["best"],"episodes_completed":state["episode"],"steps":state["steps"]})
         atomic_json(directory/"candidates.json",entries)
     winner=max(entries,key=lambda x:(x["best"].get("selection_score",x["best"]["win_rate"]),x["best"]["win_rate"],x["best"]["mean_return"]))

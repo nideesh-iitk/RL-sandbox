@@ -4,7 +4,7 @@
     "safety_filter": false
   },
   "beacon-memory": {
-    "checkpoint": "beacon-memory-v05.npz",
+    "checkpoint": "beacon-memory-v06.npz",
     "safety_filter": true
   }
 }
