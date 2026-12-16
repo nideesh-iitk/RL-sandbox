@@ -32,7 +32,7 @@ class Benchmark:
 
 def default_benchmark(task):
     # New benchmark generation after v0.1. Different games have independent manifests.
-    offset=10_000_000 if task.key=="beacon" else 20_000_000
+    offset={"beacon":10_000_000,"orbital":20_000_000,"beacon-memory":40_000_000}[task.key]
     return Benchmark(task.key,task.version,"v0.2",0,1_000_000,tuple(range(offset,offset+96)),tuple(range(offset+1000,offset+1256)),tuple(range(offset+2000,offset+2256)))
 
 def wilson(wins,n):

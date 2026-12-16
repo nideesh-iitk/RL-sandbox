@@ -5,9 +5,9 @@ from .experiment import Config,train,finalize,atomic_json
 from .tasks import get_task
 from .benchmark import Benchmark,default_benchmark
 
-ALLOWED_GRID=("seed","shaping","lr","hidden","gamma","update_every","target_every","safety_filter","curriculum","shaping_mode")
+ALLOWED_GRID=("seed","shaping","lr","hidden","gamma","update_every","target_every","safety_filter","curriculum","shaping_mode","symmetry_augmentation")
 
-def campaign(output,spec,incumbent=None):
+def campaign(output,spec,incumbent=None,registry=None):
     base=Config(**spec.get("base",{}))
     grid=spec.get("grid",{})
     if set(grid)-set(ALLOWED_GRID): raise ValueError("Grid can vary only learning hyperparameters")
@@ -21,6 +21,17 @@ def campaign(output,spec,incumbent=None):
     if not isinstance(budget,int) or budget<sum(c.episodes for c in candidates): raise ValueError("Campaign exceeds total episode budget")
     task=get_task(base.task)
     benchmark=Benchmark.from_dict(spec["benchmark"]) if "benchmark" in spec else default_benchmark(task)
+    if registry is not None:
+        from .registry import champion
+        if incumbent is not None: raise ValueError("Use either incumbent or registry, not both")
+        incumbent=champion(registry,base.task)
+        if incumbent is None: raise ValueError("Seed the registry first")
+        ledger=Path(registry)/base.task/"evaluated_benchmarks.json"
+        if ledger.exists():
+            previous=json.loads(ledger.read_text())
+            new_seeds=set(benchmark.test)|set(benchmark.stress)
+            if benchmark.fingerprint in previous or any(new_seeds.intersection(e.get("final_seeds",[])) for e in previous.values()):
+                raise ValueError("Registry benchmark already used; supply fresh final seeds")
     directory=Path(output); directory.mkdir(parents=True,exist_ok=False)
     atomic_json(directory/"spec.json",{**spec,"benchmark":benchmark.serialize()})
     entries=[]
@@ -32,8 +43,12 @@ def campaign(output,spec,incumbent=None):
     winner=max(entries,key=lambda x:(x["best"]["win_rate"],x["best"]["mean_return"]))
     atomic_json(directory/"selection.json",{"winner":winner,"candidates":entries,"criterion":"validation win rate then mean unshaped return","max_episodes":budget,
                                             "total_episodes":sum(e["episodes_completed"] for e in entries)})
-    return finalize(directory/winner["run"],incumbent,spec.get("minimum_gain",0.))
+    report=finalize(directory/winner["run"],incumbent,spec.get("minimum_gain",0.))
+    if registry is not None:
+        from .registry import promote
+        atomic_json(directory/"promotion.json",promote(registry,directory/winner["run"]))
+    return report
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument("spec"); p.add_argument("output"); p.add_argument("--incumbent")
-    a=p.parse_args(); campaign(a.output,json.loads(Path(a.spec).read_text()),a.incumbent)
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument("spec"); p.add_argument("output"); p.add_argument("--incumbent"); p.add_argument("--registry")
+    a=p.parse_args(); campaign(a.output,json.loads(Path(a.spec).read_text()),a.incumbent,a.registry)

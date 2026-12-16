@@ -87,3 +87,53 @@ When a candidate uses filtering, deployment must use the matching policy adapter
 Discrete action space and fixed numeric observations; no continuous control, external game integration or LLM fine-tuning. Evaluation seed manifests are public. Campaign search has an episode budget rather than a time/GPU budget and is sequential. Full checkpoint files remain in run directories and are not committed by default. No autonomous background compute is scheduled.
 
 A further experimental reward option, `--shaping-mode path` (Beacon only), uses a shortest-safe-path distance **during training** as privileged potential-based feedback. Inference does not access that oracle; the action filter uses only visible neighboring cells. Compare this explicitly with the visible-goal reward, not as an unassisted reward-only agent.
+
+## Verified v0.3 experiment
+
+Compared two hybrid Beacon training schedules on **one new 128-map validation split**. Visible-goal shaping plus curriculum scored 81.25%; training-only path shaping scored 76.56%. Only the first candidate was evaluated on fresh v0.3 normal and hard sets (384 maps each).
+
+| Policy | Normal | Hard |
+|---|---:|---:|
+| Retained v0.1 incumbent | 82.8% | 69.5% |
+| v0.3 filtered DQN | 80.2% | 69.5% |
+| Same v0.3 weights without filter | 56.2% | 38.3% |
+| Random with filter | 27.1% | 32.0% |
+| Greedy heuristic | 84.4% | 71.9% |
+
+The new policy learns substantially beyond the filtered random policy, but the filter itself also contributes to success. **Rejected** against the current incumbent: paired normal difference −2.6 percentage points, 95% map-bootstrap interval −7.6 to +2.1 points. No claim of improvement is made. The unsuccessful path-shaped candidate was not tested on v0.3 final maps. Its validation results and weights are preserved.
+
+Play the experimental hybrid policy with:
+```sh
+python -m rlsandbox.play --task beacon --checkpoint models/beacon-v03-filtered.npz --safety-filter
+```
+
+## Champion registry
+
+```sh
+python -m rlsandbox.registry seed runs/champions beacon models/beacon-v01.npz
+python -m rlsandbox.registry status runs/champions beacon
+# Give the printed champion bundle directory to finalize --incumbent.
+python -m rlsandbox.registry promote runs/champions runs/my-completed-candidate
+```
+
+The registry stores immutable weight+policy bundles and an atomically updated champion pointer; filtering configuration is part of bundle identity. Promotion checks that the candidate weights have not changed and the evaluated incumbent is still the current champion. Rejections leave the champion unchanged. Explicit initial seeding is not evidence of superiority. The registry is local and intended for single-writer use.
+
+Campaigns can automatically use and update a champion registry:
+```sh
+python -m rlsandbox.campaign my-fresh-campaign.json runs/new-campaign --registry runs/champions
+```
+Seed the relevant task before running this command and use a fresh final benchmark manifest in the campaign file. The registry tracks final seed ranges already used for promotion decisions and refuses overlapping final maps. This is a local single-writer ledger, not a globally enforced hidden benchmark service.
+
+### Visit memory and symmetry (experimental)
+
+The `beacon-memory` task has the same procedural game and reward transitions but a larger observation vector including clipped visit counts around the player. It also has a memory-aware heuristic, so it is not an unfair comparison to a forgetful heuristic. The original Beacon model can be evaluated on the same maps via an explicit observation-prefix projection, but such cross-task comparisons cannot promote an incompatible registry bundle.
+
+`--symmetry-augmentation` randomly rotates sampled Beacon transitions by quarter turns during learning, including the relative goal, adjacent action features, local grid, visit history and chosen action. It uses observed transitions only. The mask is recomputed consistently on rotated next observations. No change is made to raw evaluation rewards.
+
+New full training checkpoints record the learning-code fingerprint and NumPy version; exact resume rejects a changed implementation/version. Older v0.2/v0.3 states lack that provenance metadata.
+
+Reproduce a recorded evaluation using the published weights and manifest:
+```sh
+python -m rlsandbox.verify models/beacon-v03-filtered.npz benchmarks/v03-beacon.json --safety-filter --split test
+```
+This is a verification run on a known benchmark, not independent new test evidence.

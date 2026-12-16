@@ -60,10 +60,11 @@ class DQN:
         i=self.count % self.capacity
         self.x[i],self.a[i],self.r[i],self.nx[i],self.done[i]=x,a,r,nx,done
         self.count+=1
-    def learn(self,batch=64,gamma=.97,lr=.001,mask_fn=None):
+    def learn(self,batch=64,gamma=.97,lr=.001,mask_fn=None,augment_fn=None):
         if self.count<batch: return None
         idx=self.rng.choice(min(self.count,self.capacity),batch,replace=False)
-        nx=self.nx[idx]
+        x=self.x[idx]; a=self.a[idx]; nx=self.nx[idx]
+        if augment_fn is not None: x,a,nx=augment_fn(x,a,nx,self.rng)
         next_values=self.net.forward(nx)[0]
         if mask_fn is not None:
             masks=mask_fn(nx)
@@ -74,7 +75,7 @@ class DQN:
         next_act=next_values.argmax(1)
         next_q=self.target.forward(nx)[0][np.arange(batch),next_act]
         target=self.r[idx]+gamma*(1-self.done[idx])*next_q
-        return self.net.update(self.x[idx],self.a[idx],target,lr)
+        return self.net.update(x,a,target,lr)
     def save(self,path):
         np.savez_compressed(path, *self.net.p)
     @classmethod

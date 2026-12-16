@@ -4,7 +4,7 @@ from pathlib import Path
 from dataclasses import dataclass,asdict
 import numpy as np
 from .agent import DQN
-from .tasks import get_task,TASKS,allowed_actions,path_potential
+from .tasks import get_task,TASKS,allowed_actions,path_potential,augment_beacon
 from .benchmark import Benchmark,default_benchmark,evaluate,compare,paired_delta
 
 @dataclass(frozen=True)
@@ -27,9 +27,11 @@ class Config:
     safety_filter: bool=False
     curriculum: bool=False
     shaping_mode: str="visible"
+    symmetry_augmentation: bool=False
     def __post_init__(self):
         get_task(self.task)
-        if self.shaping_mode not in ("visible","path") or (self.shaping_mode=="path" and self.task!="beacon"): raise ValueError("Unsupported shaping mode")
+        if self.symmetry_augmentation and self.task not in ("beacon","beacon-memory"): raise ValueError("Rotation symmetry is unsupported for this task")
+        if self.shaping_mode not in ("visible","path") or (self.shaping_mode=="path" and self.task not in ("beacon","beacon-memory")): raise ValueError("Unsupported shaping mode")
         if min(self.episodes,self.eval_every,self.patience,self.hidden,self.capacity,self.batch,self.update_every,self.target_every)<1 or self.warmup<0 or self.seed<0: raise ValueError("Invalid integer configuration")
         if self.batch>self.capacity or not 0<=self.target<=1 or not 0<self.gamma<=1 or self.lr<=0 or self.shaping<0 or not np.isfinite([self.target,self.gamma,self.lr,self.shaping]).all(): raise ValueError("Invalid learning configuration")
 
@@ -45,6 +47,13 @@ def export_weights(path,weights):
 
 def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+def code_fingerprint():
+    root=Path(__file__).parent
+    h=hashlib.sha256()
+    for name in ("agent.py","env.py","tasks.py","benchmark.py","experiment.py"):
+        h.update(name.encode());h.update((root/name).read_bytes())
+    return h.hexdigest()
+
 def policy_for(task,model,config):
     return (lambda obs:model.act(obs,mask=allowed_actions(task,obs))) if config.safety_filter else model.act
 
@@ -55,6 +64,8 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
         if (directory/"final.json").exists(): raise ValueError("Finalized run cannot continue training")
         model,state=DQN.load_training(directory/"training.npz")
         config=Config(**state["config"]); benchmark=Benchmark.from_dict(state["benchmark"])
+        if state.get("code_fingerprint",code_fingerprint())!=code_fingerprint(): raise ValueError("Training implementation changed; start a new experiment")
+        if state.get("numpy_version",np.__version__)!=np.__version__: raise ValueError("NumPy version changed; exact resume not guaranteed")
         if state["status"]=="complete": raise ValueError("Run has already completed; start a new experiment")
         best_weights=state.pop("_best_weights")
         export_weights(directory/"best.npz",best_weights)
@@ -66,13 +77,14 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
         directory.mkdir(parents=True,exist_ok=False)
         model=DQN(task.observation_dim,task.actions,config.seed,config.hidden,config.capacity)
         rng=np.random.default_rng(config.seed)
-        state=dict(config=asdict(config),benchmark=benchmark.serialize(),benchmark_hash=benchmark.fingerprint,episode=0,steps=0,streak=0,history=[],best=None,status="running")
+        state=dict(config=asdict(config),code_fingerprint=code_fingerprint(),numpy_version=np.__version__,benchmark=benchmark.serialize(),benchmark_hash=benchmark.fingerprint,episode=0,steps=0,streak=0,history=[],best=None,status="running")
         best_weights=[p.copy() for p in model.net.p]
     task=get_task(config.task)
     if state["benchmark_hash"]!=benchmark.fingerprint or benchmark.task_version!=task.version: raise ValueError("Manifest mismatch")
     if pause_at is not None and not state["episode"]<pause_at<=config.episodes: raise ValueError("Pause boundary outside remaining budget")
     policy=policy_for(task,model,config)
     mask_fn=(lambda obs:allowed_actions(task,obs)) if config.safety_filter else None
+    augment_fn=(lambda x,a,nx,rng:augment_beacon(task,x,a,nx,rng)) if config.symmetry_augmentation else None
     def check():
         nonlocal best_weights
         stats=evaluate(task,policy,benchmark.validation)
@@ -109,7 +121,7 @@ def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
             phi_next=0. if done else potential(nxt)
             model.remember(obs,a,r+config.shaping*(config.gamma*phi_next-phi),nxt,done)
             state["steps"]+=1
-            if state["steps"]>=config.warmup and state["steps"]%config.update_every==0: model.learn(batch=config.batch,gamma=config.gamma,lr=config.lr,mask_fn=mask_fn)
+            if state["steps"]>=config.warmup and state["steps"]%config.update_every==0: model.learn(batch=config.batch,gamma=config.gamma,lr=config.lr,mask_fn=mask_fn,augment_fn=augment_fn)
             if state["steps"]%config.target_every==0: model.sync()
             obs=nxt
             if done: break
@@ -140,11 +152,24 @@ def finalize(directory,baseline_checkpoint=None,minimum_gain=0.):
     if benchmark.fingerprint!=state["benchmark_hash"] or benchmark.task_version!=task.version: raise ValueError("Manifest mismatch")
     export_weights(directory/"best.npz",state["_best_weights"])
     candidate=DQN.load(directory/"best.npz")
+    incumbent_meta=None
     if baseline_checkpoint is not None:
-        incumbent=DQN.load(baseline_checkpoint)
-        if incumbent.obs_dim!=task.observation_dim or incumbent.actions!=task.actions: raise ValueError("Incompatible incumbent")
+        if Path(baseline_checkpoint).is_dir():
+            from .registry import load_bundle
+            incumbent_meta,incumbent=load_bundle(baseline_checkpoint)
+            if incumbent_meta["task"]!=task.key: raise ValueError("Incompatible incumbent task")
+        else:
+            model=DQN.load(baseline_checkpoint)
+            if model.obs_dim==task.observation_dim and model.actions==task.actions:
+                incumbent=model.act
+                projection=None
+            elif task.key=="beacon-memory" and model.obs_dim==get_task("beacon").observation_dim and model.actions==task.actions:
+                incumbent=lambda obs:model.act(obs[:model.obs_dim])
+                projection="beacon-memory to beacon v1 prefix"
+            else: raise ValueError("Incompatible incumbent")
+            incumbent_meta={"weights_sha256":digest(baseline_checkpoint),"safety_filter":False,"projection":projection}
     else: incumbent=None
-    report={"task":task.key,"benchmark":benchmark.serialize(),"benchmark_hash":benchmark.fingerprint,
+    report={"task":task.key,"code_fingerprint":state.get("code_fingerprint"),"benchmark":benchmark.serialize(),"benchmark_hash":benchmark.fingerprint,
             "checkpoint_sha256":digest(directory/"best.npz"),"best_validation":state["best"],"splits":{}}
     policy=policy_for(task,candidate,config)
     report["config"]=asdict(config)
@@ -154,14 +179,17 @@ def finalize(directory,baseline_checkpoint=None,minimum_gain=0.):
             rng=np.random.default_rng(42)
             results["filtered_random"]=evaluate(task,lambda obs:int(rng.choice(np.flatnonzero(allowed_actions(task,obs)))),getattr(benchmark,name),difficulty)
             results["unfiltered_model"]=evaluate(task,candidate.act,getattr(benchmark,name),difficulty)
-        if incumbent is not None: results["incumbent"]=evaluate(task,incumbent.act,getattr(benchmark,name),difficulty)
+        if incumbent is not None: results["incumbent"]=evaluate(task,incumbent,getattr(benchmark,name),difficulty)
         paired=paired_delta(results["trained"],results["incumbent"] if incumbent is not None else results["heuristic"])
         report["splits"][name]={"results":results,"comparison":paired}
     # Conservative promotion gate; test improvement must clear a margin and stress must not regress.
     report["promotion"]={"against":"incumbent" if incumbent is not None else "heuristic","minimum_gain":minimum_gain,
         "accepted":bool(report["splits"]["test"]["comparison"]["paired_bootstrap_ci95"][0]>minimum_gain
             and report["splits"]["stress"]["comparison"]["delta_win_rate"]>=0)}
-    if incumbent is not None: report["incumbent_sha256"]=digest(baseline_checkpoint)
+    if incumbent_meta is not None:
+        report["incumbent_sha256"]=incumbent_meta["weights_sha256"]
+        report["incumbent_safety_filter"]=incumbent_meta["safety_filter"]
+        if incumbent_meta.get("projection"): report["incumbent_projection"]=incumbent_meta["projection"]
     atomic_json(directory/"final.json",report)
     for split,r in report["splits"].items():
         print(split, {k:round(v["win_rate"],3) for k,v in r["results"].items()},r["comparison"],flush=True)
@@ -177,6 +205,7 @@ def main():
     re=sub.add_parser("resume"); re.add_argument("directory"); re.add_argument("--pause-at",type=int)
     fin=sub.add_parser("finalize"); fin.add_argument("directory"); fin.add_argument("--incumbent"); fin.add_argument("--minimum-gain",type=float,default=0.)
     new.add_argument("--safety-filter",action="store_true"); new.add_argument("--curriculum",action="store_true"); new.add_argument("--shaping-mode",choices=["visible","path"],default="visible")
+    new.add_argument("--symmetry-augmentation",action="store_true")
     args=vars(p.parse_args()); command=args.pop("command"); directory=args.pop("directory")
     if command=="train": pause=args.pop("pause_at"); train(directory,Config(**args),pause_at=pause)
     elif command=="resume": train(directory,resume=True,**args)

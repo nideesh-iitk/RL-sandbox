@@ -1,0 +1,122 @@
+{
+  "winner": {
+    "run": "v03-beacon",
+    "config": {
+      "task": "beacon",
+      "seed": 19,
+      "episodes": 12000,
+      "eval_every": 400,
+      "target": 0.95,
+      "patience": 3,
+      "shaping": 0.15,
+      "lr": 0.0005,
+      "gamma": 0.97,
+      "hidden": 96,
+      "capacity": 20000,
+      "batch": 64,
+      "update_every": 2,
+      "target_every": 400,
+      "warmup": 256,
+      "safety_filter": true,
+      "curriculum": true
+    },
+    "best": {
+      "episodes": 128,
+      "wins": 104,
+      "win_rate": 0.8125,
+      "win_ci95": [
+        0.7361492727731167,
+        0.8706394797905659
+      ],
+      "outcomes": {
+        "timeout": 24,
+        "win": 104
+      },
+      "mean_return": 0.36578125000000006,
+      "mean_steps": 12.15625,
+      "episode": 10000,
+      "steps": 193315
+    }
+  },
+  "candidates": [
+    {
+      "run": "v03-beacon",
+      "config": {
+        "task": "beacon",
+        "seed": 19,
+        "episodes": 12000,
+        "eval_every": 400,
+        "target": 0.95,
+        "patience": 3,
+        "shaping": 0.15,
+        "lr": 0.0005,
+        "gamma": 0.97,
+        "hidden": 96,
+        "capacity": 20000,
+        "batch": 64,
+        "update_every": 2,
+        "target_every": 400,
+        "warmup": 256,
+        "safety_filter": true,
+        "curriculum": true
+      },
+      "best": {
+        "episodes": 128,
+        "wins": 104,
+        "win_rate": 0.8125,
+        "win_ci95": [
+          0.7361492727731167,
+          0.8706394797905659
+        ],
+        "outcomes": {
+          "timeout": 24,
+          "win": 104
+        },
+        "mean_return": 0.36578125000000006,
+        "mean_steps": 12.15625,
+        "episode": 10000,
+        "steps": 193315
+      }
+    },
+    {
+      "run": "v03-beacon-path",
+      "config": {
+        "task": "beacon",
+        "seed": 31,
+        "episodes": 14000,
+        "eval_every": 400,
+        "target": 0.95,
+        "patience": 3,
+        "shaping": 0.2,
+        "lr": 0.0005,
+        "gamma": 0.97,
+        "hidden": 96,
+        "capacity": 20000,
+        "batch": 64,
+        "update_every": 2,
+        "target_every": 400,
+        "warmup": 256,
+        "safety_filter": true,
+        "curriculum": false,
+        "shaping_mode": "path"
+      },
+      "best": {
+        "episodes": 128,
+        "wins": 98,
+        "win_rate": 0.765625,
+        "win_ci95": [
+          0.6851629806940097,
+          0.8306074589851203
+        ],
+        "outcomes": {
+          "win": 98,
+          "timeout": 30
+        },
+        "mean_return": 0.24906250000000002,
+        "mean_steps": 13.75,
+        "episode": 13600,
+        "steps": 280958
+      }
+    }
+  ]
+}

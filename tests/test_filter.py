@@ -32,3 +32,13 @@ class ActionFilterTests(unittest.TestCase):
         self.assertEqual(p(env.observe()),-env.distance(env.pos))
         env.pos=env.goal
         self.assertEqual(p(env.observe()),0)
+
+    def test_rotation_action_consistency(self):
+        from rlsandbox.tasks import rotate_beacon_batch
+        for key in ("beacon","beacon-memory"):
+            task=get_task(key); e=task.make(22,"normal")
+            x=e.observe()[None,:]
+            y=rotate_beacon_batch(task,x,1)
+            np.testing.assert_array_equal(rotate_beacon_batch(task,y,3),x)
+            np.testing.assert_array_equal(allowed_actions(task,y),np.roll(allowed_actions(task,x),-1,axis=1))
+            self.assertEqual(y[0,0],-x[0,1]);self.assertEqual(y[0,1],x[0,0])

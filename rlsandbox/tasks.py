@@ -106,7 +106,7 @@ def get_task(key):
 
 def action_mask(task,obs):
     """Visible, immediate game constraints only; no path oracle or future RNG."""
-    if task.key=="beacon":
+    if task.key in ("beacon","beacon-memory"):
         obs=np.asarray(obs)
         features=obs[...,2:14].reshape(*obs.shape[:-1],4,3)
         return ~(features[...,:2]>0).any(axis=-1)
@@ -125,7 +125,7 @@ def allowed_actions(task,obs):
 
 def path_potential(task,env):
     """Training-only dense distance potential. Never exposed in inference observation."""
-    if task.key!="beacon": raise ValueError("Path shaping is defined only for Beacon Run")
+    if task.key not in ("beacon","beacon-memory"): raise ValueError("Path shaping is defined only for Beacon Run")
     from collections import deque
     distances={env.goal:0}; queue=deque([env.goal])
     while queue:
@@ -135,3 +135,62 @@ def path_potential(task,env):
             if env.in_bounds(p) and p not in env.walls and p not in env.traps and p not in distances:
                 distances[p]=distances[(r,c)]+1; queue.append(p)
     return lambda obs:-float(distances.get(env.pos,env.size*env.size))
+
+class BeaconMemory(BeaconRun):
+    """Same underlying game and rewards, plus observable episode visit counts."""
+    obs_dim=BeaconRun.obs_dim+BeaconRun.size**2+4
+    def reset(self):
+        # BeaconRun.reset calls observe; initialize before dispatch.
+        self.visits={}
+        super().reset()
+        self.visits={self.start:1}
+        return self.observe()
+    def observe(self):
+        basic=super().observe()
+        r,c=self.pos
+        values=[min(4,self.visits.get((r+dr,c+dc),0))/4
+                for dr in range(-3,4) for dc in range(-3,4)]
+        neighbors=[min(4,self.visits.get((r+dr,c+dc),0))/4 for dr,dc in ((-1,0),(0,1),(1,0),(0,-1))]
+        return np.concatenate((basic,np.asarray(values+neighbors,dtype=np.float32)))
+    def step(self,action):
+        _,reward,done,info=super().step(action)
+        self.visits[self.pos]=self.visits.get(self.pos,0)+1
+        return self.observe(),reward,done,info
+
+def memory_heuristic(obs):
+    # Heuristic deliberately uses the same memory inputs as the neural model.
+    dr,dc=obs[:2]
+    scores=np.array([-dr,dc,dr,-dc])
+    for a in range(4):
+        wall,trap,goal=obs[2+3*a:5+3*a]
+        scores[a]+=3*goal-10*(wall+trap)-1.5*obs[-4+a]
+    return int(np.argmax(scores))
+
+TASKS["beacon-memory"]=Task("beacon-memory",1,BeaconMemory.obs_dim,4,BeaconMemory,memory_heuristic,beacon_potential,("up","right","down","left"))
+
+def rotate_beacon_batch(task,obs,k):
+    """Rotate visible grid, relative direction, action-indexed features and visits consistently."""
+    if task.key not in ("beacon","beacon-memory"): raise ValueError("Rotation not defined for this task")
+    if k not in (0,1,2,3): raise ValueError("Expected quarter turn count")
+    obs=np.asarray(obs)
+    if obs.ndim!=2 or obs.shape[1]!=task.observation_dim: raise ValueError("Expected observation batch")
+    out=obs.copy()
+    for _ in range(k):
+        dr=out[:,0].copy();dc=out[:,1].copy()
+        out[:,0]=-dc;out[:,1]=dr
+    out[:,2:14]=np.roll(obs[:,2:14].reshape(-1,4,3),-k,axis=1).reshape(-1,12)
+    out[:,14:161]=np.rot90(obs[:,14:161].reshape(-1,7,7,3),k,axes=(1,2)).reshape(-1,147)
+    if task.key=="beacon-memory":
+        out[:,161:210]=np.rot90(obs[:,161:210].reshape(-1,7,7),k,axes=(1,2)).reshape(-1,49)
+        out[:,210:214]=np.roll(obs[:,210:214],-k,axis=1)
+    return out
+
+def augment_beacon(task,x,a,nx,rng):
+    x=x.copy();a=a.copy();nx=nx.copy()
+    rotations=rng.integers(0,4,size=len(a))
+    for k in (1,2,3):
+        idx=rotations==k
+        if np.any(idx):
+            x[idx]=rotate_beacon_batch(task,x[idx],k);nx[idx]=rotate_beacon_batch(task,nx[idx],k)
+            a[idx]=(a[idx]-k)%4
+    return x,a,nx
