@@ -1,85 +1,89 @@
-# RL Sandbox — Beacon Run
+# RL Sandbox
 
-A small reinforcement-learning workbench built to train a real neural policy on an original procedural navigation game, then measure it on separate maps. No GPU, remote API, downloaded model or PyTorch is needed.
+Local reinforcement learning laboratory: define a game, specify training and evaluation budgets, train neural policies, select on validation, compare on an isolated benchmark and refuse regressions. The original v0.1 implementation remains accessible through Git history.
 
 ## Quick start
 
-Requires Python 3.10+ and NumPy. From this directory:
+Python 3.10+, NumPy; no GPU or external API required.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python -m rlsandbox.train --output runs/my-run --episodes 8000 --eval-every 200
+python -m rlsandbox.experiment train runs/beacon-demo --task beacon --episodes 8000 --eval-every 200
+python -m rlsandbox.experiment finalize runs/beacon-demo --incumbent models/beacon-v01.npz
+python -m rlsandbox.report runs/beacon-demo
 ```
 
-Open `runs/my-run/dashboard.html` directly in a browser. It contains the actual validation curve, independent benchmark results, and playable traces from held-out episodes. Each run also saves `best.npz`, `latest.npz`, and `report.json`.
+Open `runs/beacon-demo/dashboard.html` in a browser. It uses actual recorded episodes and validation measurements. Choose a fresh directory for each run. The training command **never** evaluates the final splits; the finalize command evaluates one frozen checkpoint, then refuses to repeat the finalization in the same run directory.
 
-To train several candidates automatically, choose a winner on validation, and evaluate only that winner:
+## Games
+
+- **Beacon Run:** 7×7 procedural navigation; reach a beacon, avoid traps and walls.
+- **Orbital Catch:** move left/right, collect falling supplies, avoid falling debris. The game is deterministic given its seed regardless of player actions.
+
+The task adapter defines fixed observation and action sizes, a seeded environment factory, heuristic baseline, action names and optional reward potential. New games implement this contract. The trainer, evaluator, campaign runner and dashboard remain the same.
+
+## Budgeted automated search
 
 ```sh
-python -m rlsandbox.autotrain --output runs/my-sweep --seeds 7 19 31 --shaping 0.1 0.2
+python -m rlsandbox.campaign examples/orbital_campaign.json runs/campaign
 ```
 
-The sweep is bounded by the episode budget **per candidate**, with early stopping. It saves all candidates and a selection record. The single-run command evaluates its own selected checkpoint. Use `--skip-final` during development; freeze the run before invoking `python -m rlsandbox.inspect_model finalize runs/my-run`. Once a test set has informed development, treat it as development data and define a fresh, versioned test set before further final claims.
+The JSON specification declares candidate hyperparameters and the maximum total episode budget. The runner rejects oversubscribed budgets and duplicate configurations, trains candidates, chooses using validation win rate (then mean raw return), and finalizes exactly one winner. The final gate compares paired map outcomes against an incumbent or the task heuristic; it requires a positive lower bound on the normal-map paired bootstrap confidence interval and no observed hard-map win-rate regression. A rejected candidate never overwrites the incumbent.
 
-### Play the game
+## Resume exactly
 
 ```sh
-python -m rlsandbox.inspect_model play --checkpoint runs/candidate/best.npz --seed 8123456
-python -m rlsandbox.inspect_model play --human
+python -m rlsandbox.experiment train runs/resumable --task orbital --episodes 3000 --pause-at 1000
+python -m rlsandbox.experiment resume runs/resumable
+python -m rlsandbox.experiment finalize runs/resumable
 ```
 
-`@` = agent, `G` = beacon, `#` = wall, `!` = trap. Human controls: W/A/S/D, Q to quit.
+Checkpoints are atomically written at evaluation/pause boundaries and contain weights, target network, optimizer moments, replay memory, random-generator states, best weights, configuration and training position. In-memory partial episodes since the latest boundary are not saved. Reproducibility is demonstrated by a test comparing paused/resumed and uninterrupted weights, replay and history exactly in the same runtime. The inference-only `best.npz` is exported automatically; full state is local in `training.npz`.
 
-## Game and training
+## Play
 
-- 7 × 7 grid; random start, goal, walls, and traps; every generated map has a safe path.
-- Four actions; reaching the beacon earns +1, hitting a trap earns −1, blocked moves cost −0.15, ordinary moves cost −0.035, and timeout at 40 steps costs −0.3.
-- The observation includes relative goal position, neighboring hazards, and a local 7 × 7 view centered on the agent. No shortest path is provided to the model.
-- The network has a 64-unit hidden layer, four Q outputs, and a learned policy using Double DQN, experience replay, target network, Adam, Huber loss, and epsilon-greedy exploration.
-- A configurable potential-based shaping reward uses Manhattan goal displacement during training only. The displayed evaluation reward always uses the game's actual unshaped reward.
-- Validation checks occur periodically; best checkpoint is chosen by win rate, then average raw reward. The default target is 90% validation wins on three consecutive checkpoints, not a guarantee. The trainer stops at a fixed budget if it fails to meet the target.
+```sh
+python -m rlsandbox.play --task beacon --checkpoint models/beacon-v01.npz
+python -m rlsandbox.play --task orbital --checkpoint models/orbital-v02.npz
+python -m rlsandbox.play --task orbital
+```
 
-## Benchmark protocol
+## Evaluation policy
 
-| Split | Map seeds | Difficulty | Purpose |
-|---|---|---|---|
-| Training | 0–999999, sampled | Normal | Learn parameters |
-| Validation | 1000000–1000063 | Normal | Checkpoint selection, early stopping |
-| Final test | 4000000–4000127 | Normal | Final evaluation |
-| Stress | 5000000–5000127 | Hard | More walls and traps |
+A benchmark manifest identifies task/version, train seed range, and disjoint validation, final and hard-map splits. Its SHA-256 fingerprint is stored in each run. The training reward may include potential shaping; reported returns are always raw environment rewards. Final evaluation records per-map outcomes, Wilson win intervals, paired differences, bootstrap intervals and replays. Confidence intervals quantify map variation, not variation across independently trained seeds.
 
-Random baseline and a hand-written greedy navigation policy play the same maps. Metrics are win, trap and timeout rates, average reward, average steps and shortest-safe-path efficiency among successful episodes. Wilson confidence intervals summarize map-to-map uncertainty, not across-training-seed variability.
+**Do not reuse a final benchmark as untouched evidence after looking at it during development.** The v0.2 benchmarks have already been opened for the recorded experiments. Define a fresh version and use a new holdout before making further final claims. The default is reproducible v0.2, not a secret test set. A promotion decision is an experiment result, not automatic model deployment.
 
-The included pilot preceded the final configuration and used separate pilot test ranges (2000000–2000127 and 3000000–3000127); its learned policy lost to the greedy strategy. The candidate uses a training reward shaping option, faster update frequency and a lower learning rate. Pilot artifacts are preserved for comparison; the new final benchmark does not reuse the pilot test seeds.
+## Verified v0.2 results
 
-## Project organization
+All policies in each row played identical sets of 256 maps. The new Beacon model was compared to the v0.1 weights on fresh v0.2 maps, not compared across unrelated test sets.
 
-- `env.py`: environment, observations, transitions, procedural generation.
-- `agent.py`: NumPy neural network, learning, replay, checkpoints.
-- `evaluate.py`: frozen maps, baselines, metrics and replays.
-- `train.py`: training/evaluation schedule, checkpoint selection, reports.
-- `autotrain.py`: bounded multi-candidate search with validation-only selection.
-- `inspect_model.py`: checkpoint evaluation and play.
-- `dashboard.py`: offline experiment visualization.
-- `tests/`: deterministic environment, learning updates, checkpoint restoration, eval separation and accounting.
-
-## Extending it
-
-The agent accepts any fixed-size numeric observation and discrete action count. A new game must supply a seeded reset, observation, step returning reward and terminal status, and a task-specific success metric. The existing trainer and evaluator are presently wired to Beacon Run; create a task adapter for another game before using them. Continuous-control games would need a different agent algorithm. This version is not a general-purpose LLM fine-tuning platform.
-
-Checkpoint files contain weights for inference, not replay/optimizer state; exact interrupted-run resumption is not implemented. Fixed seeds improve reproducibility, but floating-point differences across machines may change outcomes. This is a local tool: no remote jobs, cloud persistence, or GPU management.
-
-## Included experiment result
-
-Two development candidates were compared using validation only. Seed 7 with shaping coefficient 0.1 won selection (56/64 validation wins at episode 7600). Seed 19 with coefficient 0.2 reached 54/64 validation wins. The selected training run completed 8000 episodes and 108402 environment interactions; the training target did not trigger early stopping.
-
-| Policy | Final test (128 maps) | Hard stress (128 maps) |
+| Task / model | Normal | Hard |
 |---|---:|---:|
-| Selected DQN | 105/128 (82.0%) | 88/128 (68.8%) |
-| Random | 8/128 (6.2%) | 7/128 (5.5%) |
-| Greedy | 115/128 (89.8%) | 92/128 (71.9%) |
+| Beacon v0.1 incumbent | 83.2% | 67.6% |
+| Beacon v0.2 candidate | 82.0% | 67.6% |
+| Beacon heuristic | 86.3% | 72.7% |
+| Orbital DQN | 89.5% | 71.1% |
+| Orbital random | 6.6% | 2.7% |
+| Orbital heuristic | 100% | 100% |
 
-**Status:** genuine learning compared with random play, not a champion against the heuristic. The initial pilot (53.1% test wins on old seeds) is not a paired comparison against the new test maps. The final model is selected using validation only; the smoke test of the sweep used a tiny unrelated run and exercised the final evaluation code before the chosen policy was evaluated. Do not treat the included final benchmark as a fresh untouched set for future tuning.
+The gate rejected both candidates against their comparison policies. Beacon v0.1 is retained as incumbent; Orbital v0.2 is a demonstrably trained experimental model, not a champion. The longer Beacon training did not improve paired outcomes.
 
-Open `runs/candidate/dashboard.html` to inspect the selected checkpoint. The selection record is `runs/selection.json`; the challenger was never evaluated against the final benchmark. All nine supplied unit tests and a two-candidate end-to-end sweep smoke test passed.
+- `models/`: selected inference checkpoints (including earlier versions).
+- `benchmarks/`: versioned manifests.
+- `results/`: training curves, evaluation summaries, and individual map outcomes.
+- `rlsandbox/`: reusable task adapters, NumPy Double DQN, experiment manager, campaign and visualization.
+- `tests/`: original and reusable workflow regression tests.
+
+### Optional safety filter and curriculum
+
+The v0.3 trainer can restrict actions to those not visibly blocked or immediately dangerous. It applies the same mask to exploration, greedy inference and Double-DQN action selection. This is a **hybrid policy**, not unsupervised discovery of safety. Final reports separately evaluate the unfiltered learned network and a filtered random strategy to help distinguish the filter's contribution. Enable through `--safety-filter`. The optional `--curriculum` starts with easy maps, progresses to normal maps, and mixes harder maps later, using only training seeds. Training includes neither validation nor final maps.
+
+When a candidate uses filtering, deployment must use the matching policy adapter; raw weights alone do not reproduce filtered behavior. The previous plain DQN interface remains available for v0.1 reproducibility.
+
+## Current limitations
+
+Discrete action space and fixed numeric observations; no continuous control, external game integration or LLM fine-tuning. Evaluation seed manifests are public. Campaign search has an episode budget rather than a time/GPU budget and is sequential. Full checkpoint files remain in run directories and are not committed by default. No autonomous background compute is scheduled.
+
+A further experimental reward option, `--shaping-mode path` (Beacon only), uses a shortest-safe-path distance **during training** as privileged potential-based feedback. Inference does not access that oracle; the action filter uses only visible neighboring cells. Compare this explicitly with the visible-goal reward, not as an unassisted reward-only agent.

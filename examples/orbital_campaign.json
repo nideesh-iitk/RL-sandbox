@@ -1,0 +1,15 @@
+{
+  "base": {
+    "task": "orbital",
+    "episodes": 3000,
+    "eval_every": 250,
+    "target": 0.98,
+    "patience": 3
+  },
+  "grid": {
+    "seed": [7, 19],
+    "shaping": [0.05, 0.15]
+  },
+  "max_episodes": 12000,
+  "minimum_gain": 0.0
+}

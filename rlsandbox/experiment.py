@@ -1,0 +1,185 @@
+"""Reusable, resumable RL experiments. Validation and final evaluation are separate commands."""
+import argparse,json,os,time,hashlib
+from pathlib import Path
+from dataclasses import dataclass,asdict
+import numpy as np
+from .agent import DQN
+from .tasks import get_task,TASKS,allowed_actions,path_potential
+from .benchmark import Benchmark,default_benchmark,evaluate,compare,paired_delta
+
+@dataclass(frozen=True)
+class Config:
+    task: str="beacon"
+    seed: int=7
+    episodes: int=8000
+    eval_every: int=200
+    target: float=.90
+    patience: int=3
+    shaping: float=.1
+    lr: float=.0005
+    gamma: float=.97
+    hidden: int=64
+    capacity: int=20000
+    batch: int=64
+    update_every: int=2
+    target_every: int=400
+    warmup: int=256
+    safety_filter: bool=False
+    curriculum: bool=False
+    shaping_mode: str="visible"
+    def __post_init__(self):
+        get_task(self.task)
+        if self.shaping_mode not in ("visible","path") or (self.shaping_mode=="path" and self.task!="beacon"): raise ValueError("Unsupported shaping mode")
+        if min(self.episodes,self.eval_every,self.patience,self.hidden,self.capacity,self.batch,self.update_every,self.target_every)<1 or self.warmup<0 or self.seed<0: raise ValueError("Invalid integer configuration")
+        if self.batch>self.capacity or not 0<=self.target<=1 or not 0<self.gamma<=1 or self.lr<=0 or self.shaping<0 or not np.isfinite([self.target,self.gamma,self.lr,self.shaping]).all(): raise ValueError("Invalid learning configuration")
+
+def atomic_json(path,value):
+    path=Path(path); temp=path.with_suffix(path.suffix+".tmp")
+    temp.write_text(json.dumps(value,indent=2,allow_nan=False))
+    os.replace(temp,path)
+
+def export_weights(path,weights):
+    path=Path(path); temp=path.with_suffix(".tmp")
+    with temp.open("wb") as f: np.savez_compressed(f,*weights)
+    os.replace(temp,path)
+
+def digest(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def policy_for(task,model,config):
+    return (lambda obs:model.act(obs,mask=allowed_actions(task,obs))) if config.safety_filter else model.act
+
+def train(directory,config=None,benchmark=None,resume=False,pause_at=None):
+    directory=Path(directory)
+    if resume:
+        if config is not None or benchmark is not None: raise ValueError("Resume uses stored configuration and benchmark")
+        if (directory/"final.json").exists(): raise ValueError("Finalized run cannot continue training")
+        model,state=DQN.load_training(directory/"training.npz")
+        config=Config(**state["config"]); benchmark=Benchmark.from_dict(state["benchmark"])
+        if state["status"]=="complete": raise ValueError("Run has already completed; start a new experiment")
+        best_weights=state.pop("_best_weights")
+        export_weights(directory/"best.npz",best_weights)
+        rng=np.random.default_rng(); rng.bit_generator.state=state["sampler_rng"]
+    else:
+        config=config or Config()
+        task=get_task(config.task); benchmark=benchmark or default_benchmark(task)
+        if benchmark.task!=task.key or benchmark.task_version!=task.version: raise ValueError("Benchmark task mismatch")
+        directory.mkdir(parents=True,exist_ok=False)
+        model=DQN(task.observation_dim,task.actions,config.seed,config.hidden,config.capacity)
+        rng=np.random.default_rng(config.seed)
+        state=dict(config=asdict(config),benchmark=benchmark.serialize(),benchmark_hash=benchmark.fingerprint,episode=0,steps=0,streak=0,history=[],best=None,status="running")
+        best_weights=[p.copy() for p in model.net.p]
+    task=get_task(config.task)
+    if state["benchmark_hash"]!=benchmark.fingerprint or benchmark.task_version!=task.version: raise ValueError("Manifest mismatch")
+    if pause_at is not None and not state["episode"]<pause_at<=config.episodes: raise ValueError("Pause boundary outside remaining budget")
+    policy=policy_for(task,model,config)
+    mask_fn=(lambda obs:allowed_actions(task,obs)) if config.safety_filter else None
+    def check():
+        nonlocal best_weights
+        stats=evaluate(task,policy,benchmark.validation)
+        point={k:v for k,v in stats.items() if k not in ("per_episode","replays")}
+        point.update(episode=state["episode"],steps=state["steps"])
+        state["history"].append(point)
+        if state["best"] is None or (point["win_rate"],point["mean_return"])>(state["best"]["win_rate"],state["best"]["mean_return"]):
+            state["best"]=point
+            best_weights=[p.copy() for p in model.net.p]
+        print(f'{task.key} episode {state["episode"]} steps {state["steps"]} validation {point["win_rate"]:.1%}',flush=True)
+        return point
+    def persist():
+        state["sampler_rng"]=rng.bit_generator.state
+        model.save_training(directory/"training.npz",state,best_weights)
+        export_weights(directory/"best.npz",best_weights)
+        atomic_json(directory/"progress.json",state)
+    if not state["history"]:
+        check(); persist()
+    end=pause_at if pause_at is not None else config.episodes
+    for episode in range(state["episode"]+1,end+1):
+        difficulty="normal"
+        if config.curriculum:
+            fraction=episode/config.episodes
+            # Ensure the schedule is reproducible on resume; no validation/test map enters training.
+            if fraction<=.15: difficulty="easy"
+            elif fraction>.65 and rng.random()<.25: difficulty="hard"
+        env=task.make(int(rng.integers(benchmark.train_low,benchmark.train_high)),difficulty)
+        potential=path_potential(task,env) if config.shaping_mode=="path" else task.potential
+        obs=env.observe(); epsilon=max(.05,1-.95*(episode-1)/max(1,config.episodes*.7))
+        for _ in range(env.max_steps):
+            a=model.act(obs,epsilon,mask=mask_fn(obs) if mask_fn else None)
+            phi=potential(obs)
+            nxt,r,done,_=env.step(a)
+            phi_next=0. if done else potential(nxt)
+            model.remember(obs,a,r+config.shaping*(config.gamma*phi_next-phi),nxt,done)
+            state["steps"]+=1
+            if state["steps"]>=config.warmup and state["steps"]%config.update_every==0: model.learn(batch=config.batch,gamma=config.gamma,lr=config.lr,mask_fn=mask_fn)
+            if state["steps"]%config.target_every==0: model.sync()
+            obs=nxt
+            if done: break
+        else: raise RuntimeError("Task failed to terminate")
+        state["episode"]=episode
+        scheduled=episode%config.eval_every==0 or episode==config.episodes
+        if scheduled:
+            result=check()
+            state["streak"]=state["streak"]+1 if result["win_rate"]>=config.target else 0
+            if state["streak"]>=config.patience:
+                state["status"]="complete"; state["stop_reason"]="validation_target"
+            elif episode>=config.episodes:
+                state["status"]="complete"; state["stop_reason"]="budget"
+            persist()
+        if state["status"]=="complete": break
+    if state["status"]!="complete":
+        state["status"]="paused"; persist()
+    return state
+
+def finalize(directory,baseline_checkpoint=None,minimum_gain=0.):
+    if not np.isfinite(minimum_gain) or not -1<=minimum_gain<=1: raise ValueError("Invalid promotion margin")
+    directory=Path(directory)
+    if (directory/"final.json").exists(): raise FileExistsError("Run already finalized")
+    _,state=DQN.load_training(directory/"training.npz")
+    if state["status"]!="complete": raise ValueError("Complete training before finalizing")
+    benchmark=Benchmark.from_dict(state["benchmark"])
+    config=Config(**state["config"]); task=get_task(config.task)
+    if benchmark.fingerprint!=state["benchmark_hash"] or benchmark.task_version!=task.version: raise ValueError("Manifest mismatch")
+    export_weights(directory/"best.npz",state["_best_weights"])
+    candidate=DQN.load(directory/"best.npz")
+    if baseline_checkpoint is not None:
+        incumbent=DQN.load(baseline_checkpoint)
+        if incumbent.obs_dim!=task.observation_dim or incumbent.actions!=task.actions: raise ValueError("Incompatible incumbent")
+    else: incumbent=None
+    report={"task":task.key,"benchmark":benchmark.serialize(),"benchmark_hash":benchmark.fingerprint,
+            "checkpoint_sha256":digest(directory/"best.npz"),"best_validation":state["best"],"splits":{}}
+    policy=policy_for(task,candidate,config)
+    report["config"]=asdict(config)
+    for name,difficulty in [("test","normal"),("stress","hard")]:
+        results=compare(task,policy,getattr(benchmark,name),difficulty)
+        if config.safety_filter:
+            rng=np.random.default_rng(42)
+            results["filtered_random"]=evaluate(task,lambda obs:int(rng.choice(np.flatnonzero(allowed_actions(task,obs)))),getattr(benchmark,name),difficulty)
+            results["unfiltered_model"]=evaluate(task,candidate.act,getattr(benchmark,name),difficulty)
+        if incumbent is not None: results["incumbent"]=evaluate(task,incumbent.act,getattr(benchmark,name),difficulty)
+        paired=paired_delta(results["trained"],results["incumbent"] if incumbent is not None else results["heuristic"])
+        report["splits"][name]={"results":results,"comparison":paired}
+    # Conservative promotion gate; test improvement must clear a margin and stress must not regress.
+    report["promotion"]={"against":"incumbent" if incumbent is not None else "heuristic","minimum_gain":minimum_gain,
+        "accepted":bool(report["splits"]["test"]["comparison"]["paired_bootstrap_ci95"][0]>minimum_gain
+            and report["splits"]["stress"]["comparison"]["delta_win_rate"]>=0)}
+    if incumbent is not None: report["incumbent_sha256"]=digest(baseline_checkpoint)
+    atomic_json(directory/"final.json",report)
+    for split,r in report["splits"].items():
+        print(split, {k:round(v["win_rate"],3) for k,v in r["results"].items()},r["comparison"],flush=True)
+    print("promotion",report["promotion"],flush=True)
+    return report
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    sub=p.add_subparsers(dest="command",required=True)
+    new=sub.add_parser("train"); new.add_argument("directory"); new.add_argument("--task",choices=TASKS,default="beacon")
+    for name,typ,default in [("episodes",int,8000),("seed",int,7),("eval_every",int,200),("target",float,.9),("patience",int,3),("shaping",float,.1),("lr",float,.0005),("hidden",int,64),("capacity",int,20000),("pause_at",int,None)]:
+        new.add_argument("--"+name.replace("_","-"),type=typ,default=default)
+    re=sub.add_parser("resume"); re.add_argument("directory"); re.add_argument("--pause-at",type=int)
+    fin=sub.add_parser("finalize"); fin.add_argument("directory"); fin.add_argument("--incumbent"); fin.add_argument("--minimum-gain",type=float,default=0.)
+    new.add_argument("--safety-filter",action="store_true"); new.add_argument("--curriculum",action="store_true"); new.add_argument("--shaping-mode",choices=["visible","path"],default="visible")
+    args=vars(p.parse_args()); command=args.pop("command"); directory=args.pop("directory")
+    if command=="train": pause=args.pop("pause_at"); train(directory,Config(**args),pause_at=pause)
+    elif command=="resume": train(directory,resume=True,**args)
+    else: finalize(directory,args["incumbent"],args["minimum_gain"])
+
+if __name__=="__main__": main()

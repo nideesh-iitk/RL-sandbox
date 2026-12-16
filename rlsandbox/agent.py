@@ -47,19 +47,31 @@ class DQN:
         self.count=0
     def sync(self):
         self.target.p=[p.copy() for p in self.net.p]
-    def act(self, obs, epsilon=0):
+    def act(self, obs, epsilon=0, mask=None):
+        if mask is None:
+            if epsilon>0 and self.rng.random()<epsilon: return int(self.rng.integers(self.actions))
+            return int(np.argmax(self.net.forward(obs)[0]))
+        mask=np.asarray(mask,dtype=bool)
+        if mask.shape!=(self.actions,) or not np.any(mask): raise ValueError("Invalid action mask")
         if epsilon>0 and self.rng.random()<epsilon:
-            return int(self.rng.integers(self.actions))
-        return int(np.argmax(self.net.forward(obs)[0]))
+            return int(self.rng.choice(np.flatnonzero(mask)))
+        return int(np.argmax(np.where(mask,self.net.forward(obs)[0],-np.inf)))
     def remember(self,x,a,r,nx,done):
         i=self.count % self.capacity
         self.x[i],self.a[i],self.r[i],self.nx[i],self.done[i]=x,a,r,nx,done
         self.count+=1
-    def learn(self,batch=64,gamma=.97,lr=.001):
+    def learn(self,batch=64,gamma=.97,lr=.001,mask_fn=None):
         if self.count<batch: return None
         idx=self.rng.choice(min(self.count,self.capacity),batch,replace=False)
         nx=self.nx[idx]
-        next_act=self.net.forward(nx)[0].argmax(1)
+        next_values=self.net.forward(nx)[0]
+        if mask_fn is not None:
+            masks=mask_fn(nx)
+            if masks.shape!=next_values.shape: raise ValueError("Invalid batch action mask")
+            # Terminal observations may have no safe action; terminal bootstrap is zero.
+            masks=np.where(masks.any(axis=1,keepdims=True),masks,True)
+            next_values=np.where(masks,next_values,-np.inf)
+        next_act=next_values.argmax(1)
         next_q=self.target.forward(nx)[0][np.arange(batch),next_act]
         target=self.r[idx]+gamma*(1-self.done[idx])*next_q
         return self.net.update(self.x[idx],self.a[idx],target,lr)
@@ -75,3 +87,39 @@ class DQN:
         model.net.p=p
         model.sync()
         return model
+
+    def save_training(self,path,metadata,best_weights=None):
+        """Serialize all mutable learning state at an episode boundary."""
+        import json, os
+        from pathlib import Path
+        path=Path(path); tmp=path.with_name(path.name+".tmp")
+        arrays={f"p{i}":v for i,v in enumerate(self.net.p)}
+        arrays.update({f"m{i}":v for i,v in enumerate(self.net.m)})
+        arrays.update({f"v{i}":v for i,v in enumerate(self.net.v)})
+        arrays.update({f"target{i}":v for i,v in enumerate(self.target.p)})
+        size=min(self.count,self.capacity)
+        arrays.update(x=self.x[:size],nx=self.nx[:size],a=self.a[:size],r=self.r[:size],done=self.done[:size])
+        meta=dict(obs_dim=self.obs_dim,actions=self.actions,hidden=self.hidden,capacity=self.capacity,
+                  count=self.count,t=self.net.t,rng=self.rng.bit_generator.state,metadata=metadata)
+        if best_weights is not None: arrays.update({f"best{i}":v for i,v in enumerate(best_weights)})
+        arrays["meta"]=np.asarray(json.dumps(meta))
+        with tmp.open("wb") as f: np.savez_compressed(f,**arrays)
+        os.replace(tmp,path)
+
+    @classmethod
+    def load_training(cls,path):
+        import json
+        with np.load(path,allow_pickle=False) as f:
+            meta=json.loads(str(f["meta"]))
+            model=cls(meta["obs_dim"],meta["actions"],hidden=meta["hidden"],capacity=meta["capacity"])
+            model.net.p=[f[f"p{i}"] for i in range(4)]
+            model.net.m=[f[f"m{i}"] for i in range(4)]
+            model.net.v=[f[f"v{i}"] for i in range(4)]
+            model.target.p=[f[f"target{i}"] for i in range(4)]
+            model.net.t=meta["t"]; model.count=meta["count"]
+            model.rng.bit_generator.state=meta["rng"]
+            size=min(model.count,model.capacity)
+            for k in ("x","nx","a","r","done"): getattr(model,k)[:size]=f[k]
+            metadata=meta["metadata"]
+            if "best0" in f: metadata["_best_weights"]=[f[f"best{i}"] for i in range(4)]
+        return model,metadata
