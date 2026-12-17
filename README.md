@@ -239,3 +239,11 @@ The example specifies four candidates, at most 20,000 total episodes and 400,000
 ## v0.7 — chess
 
 Chess is now supported by a specialized variable-action trainer, full legal-move engine, full-board self-play experiment, and focused KQK endgame curriculum. See [CHESS.md](CHESS.md) for training commands, saved models, independent evaluation results, offline game replays and current limitations. The endgame model reached 93.8% checkmates against random defense and 84.4% against deliberate defensive play on fresh sets; full-board play is still weak. No Elo is claimed.
+
+## v0.8 — research-driven policy/value self-play
+
+A separate AlphaZero-inspired chess track learns the search policy and
+game outcome directly from automatically generated self-play, using
+PUCT MCTS, replay, and separate color-swapped frozen arenas.
+No expert move labels, material rewards, or engine evaluations.
+See [SELFPLAY.md](SELFPLAY.md) and [CHESS.md](CHESS.md).

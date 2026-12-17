@@ -22,5 +22,41 @@
     "model_type": "dqn",
     "status": "exploratory full-game self-play model, below heuristic baseline",
     "sha256": "e3ff17103dc96b8eb7c7f523f883a644214586d3194131d879a5bc9febeca8dc"
+  },
+  "selfplay-initial": {
+    "path": "models/chess/selfplay-initial.npz",
+    "model_type": "selfplay",
+    "status": "untrained frozen reference",
+    "sha256": "aca908b690b5dc22b2d4d74eaf335992729265e449781f0fbc46190c1ae7a4d4"
+  },
+  "selfplay-pilot-r1": {
+    "path": "models/chess/selfplay-pilot-r1.npz",
+    "model_type": "selfplay",
+    "status": "experimental candidate; no promotion",
+    "sha256": "8238cdc289047e8b80090d276b0aef1557de1bb935ce146416339023473c6e4c"
+  },
+  "selfplay-pilot": {
+    "path": "models/chess/selfplay-pilot.npz",
+    "model_type": "selfplay",
+    "status": "experimental candidate; no promotion",
+    "sha256": "a1c4bdb5eb7f0501f0db3099b4401dcae8cf5a9544bcb53fe0db43f552ab66d3"
+  },
+  "selfplay-deeper-r1": {
+    "path": "models/chess/selfplay-deeper-r1.npz",
+    "model_type": "selfplay",
+    "status": "experimental candidate; no promotion",
+    "sha256": "19e6d8bdeb3666c5d5b0a0cf1efa81e63440bfd4f74b5088badaa45a1bce45ce"
+  },
+  "selfplay-deeper-r2": {
+    "path": "models/chess/selfplay-deeper-r2.npz",
+    "model_type": "selfplay",
+    "status": "experimental candidate; no promotion",
+    "sha256": "06e2926ac4a24710c112dc4f63f36f2cfb8fe1ae0f6bb581398069c0ca6447d6"
+  },
+  "selfplay-deeper": {
+    "path": "models/chess/selfplay-deeper.npz",
+    "model_type": "selfplay",
+    "status": "experimental candidate; no promotion",
+    "sha256": "ce27526a49fefda191b415a8b62ed9064ac6a6180c177223f93f1723067267d8"
   }
 }

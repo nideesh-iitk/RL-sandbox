@@ -86,3 +86,42 @@ Against the identical untrained prior, the paired normal difference is +1.6 perc
 Tested legal move generation against standard initial-position perft depths 1–3 (20 / 400 / 8,902) and Kiwipete depths 1–3 (48 / 2,039 / 97,862), plus castling, en passant (including pinned captures), underpromotion, checkmate, stalemate, repetition and insufficient-material cases. Every recorded game move was independently replayed through the checked legal-move API before publication.
 
 The custom engine does not validate every possible malformed FEN or fully implement tournament procedures; the sandbox automatically claims available threefold and 50-move draws and uses common insufficient-material detection. No Chess960. No transposition table/search tree, external engine or Elo calibration yet. The chess-specific models use a different variable-action afterstate architecture, so they are not interchangeable with Beacon weights or the generic champion registry. The next milestones are longer self-play, tactical curricula, policy/value networks with search, standard external-engine matches and controlled multi-seed evidence.
+
+## Policy/value self-play (v0.8, experimental)
+
+Research-inspired successor to the scalar afterstate learner. Both colors
+use exactly the same randomly initialized policy/value network; the only
+training targets are MCTS visit distributions and game-rule outcomes.
+A separate frozen arena opponent is never updated during a match.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -m rlsandbox.chess.selfplay runs/az-new \
+  --rounds 3 --games 24 --simulations 32 --eval-simulations 32 \
+  --full-limit 100 --end-limit 60 --pairs 6 --updates 100
+```
+
+The default curriculum mixes standard starting boards (one game in four)
+with legal queen/rook-and-king endgames. `--full-only` disables the curriculum
+for a strict standard-start-only experiment. `--close-curriculum` restricts
+the attacking king's starting distance in the endgame subset, without
+evaluating or labeling moves. Capped games train policy only; they do not
+invent draw labels for the value head. Arena caps are neutral scores and
+reported separately from rule draws.
+
+Use `--checkpoint <file>` to warm start a new campaign, with a fresh replay
+buffer and restored Adam moments if the checkpoint contains them.
+`--incumbent <file>` optionally freezes a different opponent. Change
+`--eval-seed` for a new arena manifest; do not reuse an already inspected
+manifest as independent evidence. Every run requires a new output directory.
+It preserves candidate checkpoints, all game traces, loss history, frozen
+opening manifests, and promotion decisions. The model continues training
+even if a candidate is rejected; recovery is by explicit checkpoint.
+
+To play an experimental checkpoint:
+
+```sh
+python -m rlsandbox.chess.play --model-type selfplay \
+  --checkpoint models/chess/selfplay-pilot.npz --simulations 64
+```
+
+See [SELFPLAY.md](SELFPLAY.md) for design, evidence, limitations, and papers.
