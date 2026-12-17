@@ -1,0 +1,4 @@
+{"fen": "7k/8/5KQ1/8/8/8/8/8 w - - 0 1", "forced": ["g6g1", "g6g2", "g6g3", "g6g4", "g6g5", "g6g7", "g6h6"], "choices": {"initial": ["g6g7", true], "deeper": ["g6g7", true]}}
+{"fen": "k7/8/1QK5/8/8/8/8/8 w - - 0 1", "forced": ["b6a6", "b6b1", "b6b2", "b6b3", "b6b4", "b6b5", "b6b7"], "choices": {"initial": ["b6b7", true], "deeper": ["b6e3", false]}}
+{"fen": "8/8/8/8/8/5kq1/8/7K b - - 0 1", "forced": ["g3g2", "g3g4", "g3g5", "g3g6", "g3g7", "g3g8", "g3h3"], "choices": {"initial": ["g3g2", true], "deeper": ["g3g2", true]}}
+{"fen": "7k/8/5K2/8/4Q3/8/8/8 w - - 0 1", "forced": ["e4b7", "e4e7", "e4g2", "e4g4", "f6g6"], "choices": {"initial": ["e4f5", false], "deeper": ["f6e5", false]}}
