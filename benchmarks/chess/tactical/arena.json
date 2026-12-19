@@ -1,0 +1,52 @@
+[
+  [
+    [
+      "full",
+      "r1b1kbnr/pppp1ppp/2n5/4p3/7q/3BP3/PPPP1PPP/RNBQK1NR w KQkq - 2 4"
+    ],
+    [
+      "full",
+      "r1bqkbnr/pp1pp1pp/n1p2p2/8/4P3/3P4/PPP1KPPP/RNBQ1BNR w kq - 0 4"
+    ],
+    [
+      "full",
+      "rnbq1bnr/1ppppkpp/5p2/p7/P7/4P1P1/1PPP1P1P/RNBQKBNR w KQ - 1 4"
+    ],
+    [
+      "full",
+      "r1bqkb1r/pppppppp/n7/8/6n1/1P4P1/PBPPPP1P/RN1QKBNR w KQkq - 1 4"
+    ],
+    [
+      "full",
+      "r1bqkbnr/pppp1p1p/2n5/4p1p1/4P3/N4N2/PPPP1PPP/R1BQKB1R w KQkq - 2 4"
+    ],
+    [
+      "full",
+      "rnbqkbnr/1p1ppppp/8/2p5/p7/5P1N/PPPPPKPP/RNBQ1B1R w kq c6 0 4"
+    ],
+    [
+      "endgame",
+      "7K/8/8/8/5r2/k7/8/8 b - - 0 1"
+    ],
+    [
+      "endgame",
+      "8/8/7k/8/4q3/8/8/7K w - - 0 1"
+    ],
+    [
+      "endgame",
+      "8/1K6/8/7k/8/8/3R4/8 b - - 0 1"
+    ],
+    [
+      "endgame",
+      "8/8/8/8/8/k6q/8/1K6 w - - 0 1"
+    ],
+    [
+      "endgame",
+      "7k/8/Q3K3/8/8/8/8/8 w - - 0 1"
+    ],
+    [
+      "endgame",
+      "K3k3/8/8/8/5r2/8/8/8 w - - 0 1"
+    ]
+  ]
+]
