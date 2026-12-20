@@ -79,5 +79,34 @@ def list_models() -> dict:
     return json.loads((REPORT.parents[2] / "models/index.json").read_text(encoding="utf-8"))
 
 
+from chess_mcp_jobs import start, status, list_runs, stop, result
+
+@mcp.tool()
+def start_training(games: int = 12, simulations: int = 16, updates: int = 40,
+                   pairs: int = 3, limit: int = 48, seed: int = 20261220) -> dict[str, object]:
+    """Start one bounded local self-play generation warm-started from selfplay-next; returns experiment ID. Never overwrites models."""
+    return start(games, simulations, updates, pairs, limit, seed)
+
+@mcp.tool()
+def get_training_status(run_id: str) -> dict[str, object]:
+    """Read the state and bounded log tail of a local MCP training experiment."""
+    return status(run_id)
+
+@mcp.tool()
+def list_experiments() -> list[dict[str, object]]:
+    """List up to 50 local MCP experiments, including failed or stopped runs."""
+    return list_runs()
+
+@mcp.tool()
+def stop_training(run_id: str) -> str:
+    """Cancel an active experiment owned by this server; preserve partial artifacts."""
+    return stop(run_id)
+
+@mcp.tool()
+def evaluate_model(run_id: str) -> dict[str, object]:
+    """Verify the recorded legal moves and summarize the already-run frozen arena; never reopen it for selection."""
+    return result(run_id)
+
+
 if __name__ == "__main__":
     mcp.run()
