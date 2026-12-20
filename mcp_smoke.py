@@ -10,7 +10,7 @@ async def main():
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = await session.list_tools()
-            assert {t.name for t in tools.tools} == {'compare_tactics', 'list_models'}
+            assert {t.name for t in tools.tools} == {'compare_tactics', 'list_models', 'start_training', 'get_training_status', 'list_experiments', 'stop_training', 'evaluate_model'}
             for group, expected in {'all': (135,114,97,-17), 'queen-mate-1': (60,45,37,-8), 'rook-mate-1': (63,56,47,-9), 'queen-mate-2': (7,8,9,1), 'rook-mate-2': (5,5,4,-1)}.items():
                 r = await session.call_tool('compare_tactics', {'stratum': group})
                 assert not r.isError, r.content
