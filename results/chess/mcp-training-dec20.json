@@ -1,0 +1,130 @@
+{
+  "method": "MCP ClientSession stdio start_training, get_training_status, evaluate_model; separate warm starts, not successive training; independent strength not established",
+  "experiments": [
+    {
+      "run_id": "12f4a5a255f44bad873bf3c280545afc",
+      "counts": {
+        "moves": 792,
+        "training_games": 12,
+        "arena_games": 12
+      },
+      "outcomes": {
+        "training_cap": 7,
+        "training_draw": 2,
+        "training_black": 3,
+        "arena_cap": 3,
+        "arena_draw": 9
+      },
+      "known_value_labels": 75,
+      "replay_size": 411,
+      "last_loss": {
+        "policy_loss": 2.331191197037697,
+        "value_loss": 0.1324609797928103,
+        "value_labels": 7
+      },
+      "arena_score": 0.5,
+      "by_kind": {
+        "full": {
+          "score": 0.5,
+          "outcomes": {
+            "cap": 2,
+            "draw": 4
+          }
+        },
+        "endgame": {
+          "score": 0.5,
+          "outcomes": {
+            "draw": 5,
+            "cap": 1
+          }
+        }
+      },
+      "paired_sign_p": 1.0,
+      "gate_passed": false,
+      "champion": "initial.npz",
+      "training_start_overlap": 0,
+      "manifest_sha256": "c7e7c7c705afb953708629e0f1e7282cc2443ad2484704a7f362ce1a28cfba52",
+      "note": "Recorded arena only; caps score neutral. No repository checkpoint is overwritten; no Elo or independent strength claim.",
+      "config": {
+        "run_id": "12f4a5a255f44bad873bf3c280545afc",
+        "state": "completed",
+        "seed": 20261220,
+        "eval_seed": 1953222403,
+        "games": 12,
+        "simulations": 16,
+        "pairs": 3,
+        "limit": 48,
+        "updates": 40,
+        "timeout_seconds": 240,
+        "warm_start": "models/chess/selfplay-next.npz",
+        "started_at": 1797762851.3231595,
+        "returncode": 0,
+        "ended_at": 1797762855.7025938
+      },
+      "candidate_sha256": "163f081d7718373d3aa0b1672a0f2120bb14af9582aa9946757126b22b58a239",
+      "starting_checkpoint_sha256": "637a63c0e541eb005916ca48d516572abd0c1ccc3496806541013ea61132cb93"
+    },
+    {
+      "run_id": "8f3ae88783ec46019eb31e3a50292d60",
+      "counts": {
+        "moves": 2168,
+        "training_games": 24,
+        "arena_games": 24
+      },
+      "outcomes": {
+        "training_cap": 14,
+        "training_draw": 10,
+        "arena_draw": 15,
+        "arena_cap": 9
+      },
+      "known_value_labels": 242,
+      "replay_size": 1138,
+      "last_loss": {
+        "policy_loss": 2.4027980864048004,
+        "value_loss": 0.0012795388615340119,
+        "value_labels": 4
+      },
+      "arena_score": 0.5,
+      "by_kind": {
+        "full": {
+          "score": 0.5,
+          "outcomes": {
+            "draw": 7,
+            "cap": 5
+          }
+        },
+        "endgame": {
+          "score": 0.5,
+          "outcomes": {
+            "draw": 8,
+            "cap": 4
+          }
+        }
+      },
+      "paired_sign_p": 1.0,
+      "gate_passed": false,
+      "champion": "initial.npz",
+      "training_start_overlap": 0,
+      "manifest_sha256": "3e732d5eee1a4fc4ac59f52146ab5694e20b6536b2e51b609ca5bcc3ce38e7b7",
+      "note": "Recorded arena only; caps score neutral. No repository checkpoint is overwritten; no Elo or independent strength claim.",
+      "config": {
+        "run_id": "8f3ae88783ec46019eb31e3a50292d60",
+        "state": "completed",
+        "seed": 20261221,
+        "eval_seed": 193483060,
+        "games": 24,
+        "simulations": 32,
+        "pairs": 6,
+        "limit": 64,
+        "updates": 100,
+        "timeout_seconds": 240,
+        "warm_start": "models/chess/selfplay-next.npz",
+        "started_at": 1797762881.1348476,
+        "returncode": 0,
+        "ended_at": 1797762904.8396816
+      },
+      "candidate_sha256": "89a0780199efa4032ccc18c088dbcf9f37f463d19860f0061465bacfc5f5c3f2",
+      "starting_checkpoint_sha256": "637a63c0e541eb005916ca48d516572abd0c1ccc3496806541013ea61132cb93"
+    }
+  ]
+}
