@@ -1,0 +1,311 @@
+{
+  "checkpoint": "89a0780199efa4032ccc18c088dbcf9f37f463d19860f0061465bacfc5f5c3f2",
+  "fixture": "benchmarks/chess/tactical/fresh-two.json",
+  "method": "8192 on every position; escalate misses only using the known puzzle answers",
+  "records": [
+    {
+      "index": 0,
+      "budget": 8192,
+      "move": "e5f6",
+      "hit": true,
+      "seconds": 1.609303404000002,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 1,
+      "budget": 8192,
+      "move": "b4b3",
+      "hit": true,
+      "seconds": 0.9144131009999796,
+      "worker_peak_kib": 24744
+    },
+    {
+      "index": 2,
+      "budget": 8192,
+      "move": "f5f6",
+      "hit": true,
+      "seconds": 1.2672516719999862,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 3,
+      "budget": 8192,
+      "move": "d4d6",
+      "hit": true,
+      "seconds": 0.7648365050000052,
+      "worker_peak_kib": 23720
+    },
+    {
+      "index": 4,
+      "budget": 8192,
+      "move": "g1b6",
+      "hit": true,
+      "seconds": 0.9156582629999548,
+      "worker_peak_kib": 27048
+    },
+    {
+      "index": 5,
+      "budget": 8192,
+      "move": "a8a2",
+      "hit": true,
+      "seconds": 0.8789713109999866,
+      "worker_peak_kib": 24744
+    },
+    {
+      "index": 6,
+      "budget": 8192,
+      "move": "d7c7",
+      "hit": true,
+      "seconds": 0.7614013020000243,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 7,
+      "budget": 8192,
+      "move": "h5g6",
+      "hit": true,
+      "seconds": 0.886107705000029,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 8,
+      "budget": 8192,
+      "move": "d3c2",
+      "hit": true,
+      "seconds": 0.5861325289999968,
+      "worker_peak_kib": 27048
+    },
+    {
+      "index": 9,
+      "budget": 8192,
+      "move": "d4e4",
+      "hit": true,
+      "seconds": 0.8478557290000026,
+      "worker_peak_kib": 24744
+    },
+    {
+      "index": 10,
+      "budget": 8192,
+      "move": "h3e3",
+      "hit": true,
+      "seconds": 0.6485910000000104,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 11,
+      "budget": 8192,
+      "move": "b7b8",
+      "hit": false,
+      "seconds": 1.6150007309999523,
+      "worker_peak_kib": 36648
+    },
+    {
+      "index": 12,
+      "budget": 8192,
+      "move": "e4f5",
+      "hit": true,
+      "seconds": 0.9405818289999957,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 13,
+      "budget": 8192,
+      "move": "a5b6",
+      "hit": true,
+      "seconds": 0.9331040889999827,
+      "worker_peak_kib": 30376
+    },
+    {
+      "index": 14,
+      "budget": 8192,
+      "move": "d3c2",
+      "hit": true,
+      "seconds": 0.8956765320000386,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 15,
+      "budget": 8192,
+      "move": "e1f2",
+      "hit": true,
+      "seconds": 0.5175716300000204,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 16,
+      "budget": 8192,
+      "move": "h6g6",
+      "hit": true,
+      "seconds": 0.7172500890000038,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 17,
+      "budget": 8192,
+      "move": "e8f7",
+      "hit": true,
+      "seconds": 0.6663844369999765,
+      "worker_peak_kib": 30376
+    },
+    {
+      "index": 18,
+      "budget": 8192,
+      "move": "b8b6",
+      "hit": true,
+      "seconds": 0.4887860609999848,
+      "worker_peak_kib": 36648
+    },
+    {
+      "index": 19,
+      "budget": 8192,
+      "move": "d3f3",
+      "hit": true,
+      "seconds": 0.48841274799997336,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 20,
+      "budget": 8192,
+      "move": "d8c7",
+      "hit": true,
+      "seconds": 0.5710042279999925,
+      "worker_peak_kib": 30376
+    },
+    {
+      "index": 21,
+      "budget": 8192,
+      "move": "h5g6",
+      "hit": true,
+      "seconds": 0.5415313190000006,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 22,
+      "budget": 8192,
+      "move": "f1b5",
+      "hit": true,
+      "seconds": 0.8530372719999946,
+      "worker_peak_kib": 36648
+    },
+    {
+      "index": 23,
+      "budget": 8192,
+      "move": "d5c5",
+      "hit": true,
+      "seconds": 1.3981186739999885,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 24,
+      "budget": 8192,
+      "move": "c5c6",
+      "hit": true,
+      "seconds": 0.7241800169999806,
+      "worker_peak_kib": 30376
+    },
+    {
+      "index": 25,
+      "budget": 8192,
+      "move": "g5g6",
+      "hit": true,
+      "seconds": 0.6282147029999692,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 26,
+      "budget": 8192,
+      "move": "h7h4",
+      "hit": true,
+      "seconds": 0.6625960789999681,
+      "worker_peak_kib": 36648
+    },
+    {
+      "index": 27,
+      "budget": 8192,
+      "move": "b3d3",
+      "hit": true,
+      "seconds": 0.609327903999997,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 28,
+      "budget": 8192,
+      "move": "d2c3",
+      "hit": true,
+      "seconds": 0.7403734269999518,
+      "worker_peak_kib": 30376
+    },
+    {
+      "index": 29,
+      "budget": 8192,
+      "move": "e6a2",
+      "hit": false,
+      "seconds": 1.1050627700000177,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 30,
+      "budget": 8192,
+      "move": "a6b6",
+      "hit": false,
+      "seconds": 1.2486113540000474,
+      "worker_peak_kib": 36648
+    },
+    {
+      "index": 31,
+      "budget": 8192,
+      "move": "e3e7",
+      "hit": true,
+      "seconds": 0.8436605189999682,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 11,
+      "budget": 32768,
+      "move": "b7b8",
+      "hit": false,
+      "seconds": 4.57572557200001,
+      "worker_peak_kib": 37892
+    },
+    {
+      "index": 29,
+      "budget": 32768,
+      "move": "e6a2",
+      "hit": false,
+      "seconds": 4.26830639100001,
+      "worker_peak_kib": 30632
+    },
+    {
+      "index": 30,
+      "budget": 32768,
+      "move": "a6b6",
+      "hit": false,
+      "seconds": 3.936373709999998,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 11,
+      "budget": 131072,
+      "move": "b7b8",
+      "hit": false,
+      "seconds": 16.989044607999972,
+      "worker_peak_kib": 40460
+    },
+    {
+      "index": 29,
+      "budget": 131072,
+      "move": "e6a2",
+      "hit": false,
+      "seconds": 16.95029595599999,
+      "worker_peak_kib": 35240
+    },
+    {
+      "index": 30,
+      "budget": 131072,
+      "move": "a6b6",
+      "hit": false,
+      "seconds": 16.553293533000044,
+      "worker_peak_kib": 35032
+    }
+  ]
+}

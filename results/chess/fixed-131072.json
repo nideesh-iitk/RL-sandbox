@@ -1,0 +1,264 @@
+{
+  "checkpoint": "89a0780199efa4032ccc18c088dbcf9f37f463d19860f0061465bacfc5f5c3f2",
+  "fixture": "benchmarks/chess/tactical/fresh-two.json",
+  "workers": 8,
+  "wall_seconds": 65.01478856899996,
+  "records": [
+    {
+      "index": 0,
+      "budget": 131072,
+      "move": "e5f6",
+      "hit": true,
+      "seconds": 14.77457098100001,
+      "worker_peak_kib": 37520
+    },
+    {
+      "index": 1,
+      "budget": 131072,
+      "move": "b4b3",
+      "hit": true,
+      "seconds": 17.632627677000016,
+      "worker_peak_kib": 25104
+    },
+    {
+      "index": 2,
+      "budget": 131072,
+      "move": "f5f6",
+      "hit": true,
+      "seconds": 19.02575208600001,
+      "worker_peak_kib": 32144
+    },
+    {
+      "index": 3,
+      "budget": 131072,
+      "move": "d4d6",
+      "hit": true,
+      "seconds": 12.999732289999997,
+      "worker_peak_kib": 25360
+    },
+    {
+      "index": 4,
+      "budget": 131072,
+      "move": "g1b6",
+      "hit": true,
+      "seconds": 14.643301246000021,
+      "worker_peak_kib": 29072
+    },
+    {
+      "index": 5,
+      "budget": 131072,
+      "move": "a8a2",
+      "hit": true,
+      "seconds": 18.106881955999995,
+      "worker_peak_kib": 28048
+    },
+    {
+      "index": 6,
+      "budget": 131072,
+      "move": "d7c7",
+      "hit": true,
+      "seconds": 13.955831083999954,
+      "worker_peak_kib": 27152
+    },
+    {
+      "index": 7,
+      "budget": 131072,
+      "move": "h5g6",
+      "hit": true,
+      "seconds": 18.02111119099999,
+      "worker_peak_kib": 24848
+    },
+    {
+      "index": 8,
+      "budget": 131072,
+      "move": "d3c2",
+      "hit": true,
+      "seconds": 9.913468921999993,
+      "worker_peak_kib": 25488
+    },
+    {
+      "index": 9,
+      "budget": 131072,
+      "move": "d4e4",
+      "hit": true,
+      "seconds": 13.392283962000022,
+      "worker_peak_kib": 27408
+    },
+    {
+      "index": 10,
+      "budget": 131072,
+      "move": "h3e3",
+      "hit": true,
+      "seconds": 12.494159202999981,
+      "worker_peak_kib": 29072
+    },
+    {
+      "index": 11,
+      "budget": 131072,
+      "move": "b7b8",
+      "hit": false,
+      "seconds": 17.401054450999993,
+      "worker_peak_kib": 40432
+    },
+    {
+      "index": 12,
+      "budget": 131072,
+      "move": "e4f5",
+      "hit": true,
+      "seconds": 15.279426675999957,
+      "worker_peak_kib": 28688
+    },
+    {
+      "index": 13,
+      "budget": 131072,
+      "move": "a5b6",
+      "hit": true,
+      "seconds": 11.850627849000034,
+      "worker_peak_kib": 30352
+    },
+    {
+      "index": 14,
+      "budget": 131072,
+      "move": "d3c2",
+      "hit": true,
+      "seconds": 14.454376219999972,
+      "worker_peak_kib": 30096
+    },
+    {
+      "index": 15,
+      "budget": 131072,
+      "move": "e1f2",
+      "hit": true,
+      "seconds": 10.571738545999949,
+      "worker_peak_kib": 32144
+    },
+    {
+      "index": 16,
+      "budget": 131072,
+      "move": "h6g6",
+      "hit": true,
+      "seconds": 12.844784627000024,
+      "worker_peak_kib": 25616
+    },
+    {
+      "index": 17,
+      "budget": 131072,
+      "move": "e8f7",
+      "hit": true,
+      "seconds": 13.737572884999963,
+      "worker_peak_kib": 29072
+    },
+    {
+      "index": 18,
+      "budget": 131072,
+      "move": "b8b6",
+      "hit": true,
+      "seconds": 10.667608222000013,
+      "worker_peak_kib": 27536
+    },
+    {
+      "index": 19,
+      "budget": 131072,
+      "move": "d3f3",
+      "hit": true,
+      "seconds": 9.011891595999998,
+      "worker_peak_kib": 32144
+    },
+    {
+      "index": 20,
+      "budget": 131072,
+      "move": "d8c7",
+      "hit": true,
+      "seconds": 12.095363826999971,
+      "worker_peak_kib": 30480
+    },
+    {
+      "index": 21,
+      "budget": 131072,
+      "move": "h5g6",
+      "hit": true,
+      "seconds": 13.095210936,
+      "worker_peak_kib": 40432
+    },
+    {
+      "index": 22,
+      "budget": 131072,
+      "move": "f1b5",
+      "hit": true,
+      "seconds": 14.077345326,
+      "worker_peak_kib": 30480
+    },
+    {
+      "index": 23,
+      "budget": 131072,
+      "move": "d5c5",
+      "hit": true,
+      "seconds": 16.828779493000013,
+      "worker_peak_kib": 37136
+    },
+    {
+      "index": 24,
+      "budget": 131072,
+      "move": "c5c6",
+      "hit": true,
+      "seconds": 20.68271282500001,
+      "worker_peak_kib": 25616
+    },
+    {
+      "index": 25,
+      "budget": 131072,
+      "move": "g5g6",
+      "hit": true,
+      "seconds": 13.018382180999993,
+      "worker_peak_kib": 27664
+    },
+    {
+      "index": 26,
+      "budget": 131072,
+      "move": "h7h4",
+      "hit": true,
+      "seconds": 14.829908553999985,
+      "worker_peak_kib": 32144
+    },
+    {
+      "index": 27,
+      "budget": 131072,
+      "move": "b3d3",
+      "hit": true,
+      "seconds": 17.317142074999992,
+      "worker_peak_kib": 29072
+    },
+    {
+      "index": 28,
+      "budget": 131072,
+      "move": "d2c3",
+      "hit": true,
+      "seconds": 14.144625574000031,
+      "worker_peak_kib": 30480
+    },
+    {
+      "index": 29,
+      "budget": 131072,
+      "move": "e6a2",
+      "hit": false,
+      "seconds": 18.96981322099998,
+      "worker_peak_kib": 40432
+    },
+    {
+      "index": 30,
+      "budget": 131072,
+      "move": "a6b6",
+      "hit": false,
+      "seconds": 18.235384108999995,
+      "worker_peak_kib": 34832
+    },
+    {
+      "index": 31,
+      "budget": 131072,
+      "move": "e3e7",
+      "hit": true,
+      "seconds": 15.234830726999974,
+      "worker_peak_kib": 37136
+    }
+  ]
+}

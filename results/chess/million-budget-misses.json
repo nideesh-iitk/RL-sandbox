@@ -1,0 +1,32 @@
+{
+  "checkpoint": "89a0780199efa4032ccc18c088dbcf9f37f463d19860f0061465bacfc5f5c3f2",
+  "fixture": "benchmarks/chess/tactical/fresh-two.json",
+  "selection": "three persistent misses from the escalation",
+  "wall_seconds": 128.97971891499998,
+  "records": [
+    {
+      "index": 11,
+      "budget": 1048576,
+      "move": "b7b8",
+      "hit": false,
+      "seconds": 122.04874180299993,
+      "worker_peak_kib": 52204
+    },
+    {
+      "index": 29,
+      "budget": 1048576,
+      "move": "e6a2",
+      "hit": false,
+      "seconds": 128.91780820599996,
+      "worker_peak_kib": 39660
+    },
+    {
+      "index": 30,
+      "budget": 1048576,
+      "move": "a6b6",
+      "hit": false,
+      "seconds": 117.98346155500002,
+      "worker_peak_kib": 58604
+    }
+  ]
+}
