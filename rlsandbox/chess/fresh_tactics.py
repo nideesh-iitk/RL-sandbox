@@ -30,8 +30,8 @@ def forced_two(p):
     return result
 
 
-def freeze(reports):
-    used = set()
+def freeze(reports, seed=741209, exclude=()):
+    used = {layout(p) for p in exclude}
     for line in Path("benchmarks/chess/tactical/replay.jsonl").read_text().splitlines():
         used.update(layout(Position.from_fen(f)) for f in json.loads(line)["b"])
     for path in reports:
@@ -44,7 +44,7 @@ def freeze(reports):
                         p = p.push(Move.parse(move))
                     if sum(bool(v) for v in p.board)==3:
                         used.add(layout(p))
-    rng = np.random.default_rng(741209)
+    rng = np.random.default_rng(seed)
     counts = Counter()
     rows = []
     while len(rows)<32:

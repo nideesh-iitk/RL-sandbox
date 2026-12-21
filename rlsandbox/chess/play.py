@@ -20,8 +20,11 @@ def main():
     p.add_argument("--human-color",choices=["white","black"]);p.add_argument("--fen")
     p.add_argument("--watch",action="store_true",help="Watch model versus heuristic without typing moves")
     p.add_argument("--simulations",type=int,default=64,help="Search budget for selfplay model")
+    p.add_argument("--piece-priority",action="store_true")
+    p.add_argument("--discount",type=float,default=1.)
     a=p.parse_args();rng=np.random.default_rng(a.seed)
     if a.simulations<1:p.error("simulations must be positive")
+    if not 0<a.discount<=1:p.error("discount must be in (0, 1]")
     g=Game(Position.from_fen(a.fen) if a.fen else endgame(a.seed) if a.mode=="kqk" else Position.from_fen())
     if a.model_type in ("residual","search") and a.mode!="kqk":p.error("Endgame-specific model; use --mode kqk")
     if a.model_type=="selfplay" and not a.checkpoint:p.error("Selfplay model requires --checkpoint")
@@ -48,7 +51,7 @@ def main():
                 if m in legal:break
                 print("Illegal move")
         elif net is not None and (not a.watch or pos.turn!=human):
-            moves,pi=tree_search(net,g,rng,a.simulations)
+            moves,pi=tree_search(net,g,rng,a.simulations,piece_priority=a.piece_priority,discount=a.discount)
             m=moves[int(np.argmax(pi))]
         elif a.mode=="kqk" and a.model_type in ("residual","search"):
             m=model(pos,rng) if pos.turn==attacker else defender_move(pos,rng,"defensive")

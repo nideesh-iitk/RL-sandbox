@@ -58,5 +58,17 @@
     "model_type": "selfplay",
     "status": "experimental candidate; no promotion",
     "sha256": "ce27526a49fefda191b415a8b62ed9064ac6a6180c177223f93f1723067267d8"
+  },
+  "selfplay-mcp-large": {
+    "path": "models/chess/selfplay-mcp-large.npz",
+    "model_type": "selfplay",
+    "status": "weights-only reference of larger MCP experiment",
+    "sha256": "350bbd71d9529720c231d1f32052726467129044087ffc34ed75cf1c7df3375d"
+  },
+  "selfplay-dynamic-piece": {
+    "path": "models/chess/selfplay-dynamic-piece.npz",
+    "model_type": "selfplay",
+    "status": "experimental dynamic piece training candidate; no promotion",
+    "sha256": "e75af3098727440db7a9988df28a4636a8b2e371649acc5d7e1d5b4e7dccc260"
   }
 }

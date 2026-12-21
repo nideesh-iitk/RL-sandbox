@@ -1,0 +1,508 @@
+[
+  {
+    "fen": "8/8/8/8/3q4/7K/4k3/8 b - - 0 1",
+    "forced": [
+      "e2f2"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/7K/5k2/8/8/4q3/8 b - - 0 1",
+    "forced": [
+      "e2e7"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/1r6/8/8/3k4/8/2K5 b - - 0 1",
+    "forced": [
+      "b6b7",
+      "b6b8",
+      "b6b5",
+      "b6b4",
+      "b6b3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/8/4q3/8/7k/5K2 b - - 0 1",
+    "forced": [
+      "h2g3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/2Q5/5K2/7k/8/8/8 w - - 0 1",
+    "forced": [
+      "c6g2",
+      "c6c3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/4q3/8/8/8/4k2K/8 b - - 0 1",
+    "forced": [
+      "e2f2"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/k7/2K5/8/7R/8 w - - 0 1",
+    "forced": [
+      "h2h6"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/8/q7/5k2/8/7K b - - 0 1",
+    "forced": [
+      "f3g3",
+      "f3f2",
+      "a4c2",
+      "a4g4",
+      "a4a2"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/2k2q2/K7/8/8/8 b - - 0 1",
+    "forced": [
+      "f5h3",
+      "f5d3",
+      "f5f3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/8/8/3K4/k7/2R5 w - - 0 1",
+    "forced": [
+      "d3c3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/3r4/8/5k2/8/6K1 b - - 0 1",
+    "forced": [
+      "d5h5"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "2Q5/8/8/8/8/8/3K4/k7 w - - 0 1",
+    "forced": [
+      "d2c2"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "q7/8/8/8/8/2k5/8/4K3 b - - 0 1",
+    "forced": [
+      "a8g2"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "2K5/8/2k5/8/1r6/8/8/8 b - - 0 1",
+    "forced": [
+      "c6d6"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/7k/5K2/8/8/8/3Q4/8 w - - 0 1",
+    "forced": [
+      "d2g5",
+      "d2g2",
+      "d2d7",
+      "d2d8",
+      "f6f7"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "1Q6/8/8/8/8/1K6/8/1k6 w - - 0 1",
+    "forced": [
+      "b8c7",
+      "b8e5",
+      "b8f4",
+      "b8g3",
+      "b8h2",
+      "b8c8",
+      "b8e8",
+      "b8b4"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "4k3/2Q5/8/3K4/8/8/8/8 w - - 0 1",
+    "forced": [
+      "d5e6"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/5k2/7K/1r6/8/8/8/8 b - - 0 1",
+    "forced": [
+      "b5c5",
+      "b5d5",
+      "b5e5",
+      "b5f5",
+      "b5a5"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/3R4/8/8/8/K7/2k5 w - - 0 1",
+    "forced": [
+      "a2b3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "5K2/8/4k3/8/8/8/8/r7 b - - 0 1",
+    "forced": [
+      "a1g1"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/8/8/2K5/k7/7R w - - 0 1",
+    "forced": [
+      "h1g1",
+      "h1f1",
+      "h1e1",
+      "h1d1",
+      "h1c1"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "7k/8/8/5K2/5Q2/8/8/8 w - - 0 1",
+    "forced": [
+      "f5g6"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "K7/8/8/2k5/8/7q/8/8 b - - 0 1",
+    "forced": [
+      "c5b6"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "1k6/8/2K5/8/8/3R4/8/8 w - - 0 1",
+    "forced": [
+      "d3a3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "3r4/8/8/8/8/6k1/8/4K3 b - - 0 1",
+    "forced": [
+      "g3f3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/8/7K/5k2/8/1r6 b - - 0 1",
+    "forced": [
+      "b1b5"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "2k5/7Q/4K3/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "h7a7"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/8/4Q3/5K2/8/7k w - - 0 1",
+    "forced": [
+      "f3g3",
+      "f3f2",
+      "e4g6",
+      "e4c2",
+      "e4g4",
+      "e4e2"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/4R3/8/8/8/k7/2K5/8 w - - 0 1",
+    "forced": [
+      "e7e4"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/8/8/5R2/8/2K5/8/4k3 w - - 0 1",
+    "forced": [
+      "c3d3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "2r5/8/8/8/6k1/8/8/7K b - - 0 1",
+    "forced": [
+      "g4g3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "8/6R1/8/8/K7/8/8/k7 w - - 0 1",
+    "forced": [
+      "a4b3"
+    ],
+    "group": "mate-two"
+  },
+  {
+    "fen": "k7/P7/K7/8/8/8/8/Q7 w - - 0 1",
+    "forced": [
+      "a1h8",
+      "a1h1"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "3k4/6QP/K7/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "h7h8q",
+      "h7h8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "2k5/6P1/K2Q4/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "g7g8q",
+      "g7g8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "2k5/2P1K3/8/8/8/1Q6/8/8 w - - 0 1",
+    "forced": [
+      "b3b8"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "7k/P7/5K2/8/8/8/6Q1/8 w - - 0 1",
+    "forced": [
+      "g2g7"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "k7/2P5/2K5/8/8/8/8/5Q2 w - - 0 1",
+    "forced": [
+      "f1a6",
+      "f1a1"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "6k1/1P1Q4/1K6/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "b7b8q",
+      "b7b8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "5k1K/1QP5/8/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "c7c8q",
+      "c7c8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "5K1k/3Q1P2/8/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "d7h3"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "4k3/1QP5/8/3K4/8/8/8/8 w - - 0 1",
+    "forced": [
+      "c7c8q",
+      "c7c8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "4k3/1P6/4K3/8/8/8/8/4Q3 w - - 0 1",
+    "forced": [
+      "b7b8q",
+      "b7b8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "k7/2P5/6Q1/K7/8/8/8/8 w - - 0 1",
+    "forced": [
+      "g6a6"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "7k/7P/6K1/8/8/8/5Q2/8 w - - 0 1",
+    "forced": [
+      "f2d4",
+      "f2b2",
+      "f2f6",
+      "f2f8"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "4k3/2Q4P/8/4K3/8/8/8/8 w - - 0 1",
+    "forced": [
+      "h7h8q",
+      "h7h8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "7k/4PK2/8/8/5Q2/8/8/8 w - - 0 1",
+    "forced": [
+      "f4h6",
+      "f4h2",
+      "f4h4"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "2k5/2P5/3K4/8/8/8/6Q1/8 w - - 0 1",
+    "forced": [
+      "g2a8"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "7k/3P1Q2/8/1K6/8/8/8/8 w - - 0 1",
+    "forced": [
+      "d7d8q",
+      "d7d8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "k6K/3Q1P2/8/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "f7f8q",
+      "f7f8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "k4K2/2P5/8/8/3Q4/8/8/8 w - - 0 1",
+    "forced": [
+      "c7c8q"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "k7/2P5/6K1/8/8/8/8/5Q2 w - - 0 1",
+    "forced": [
+      "f1a6"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "5k2/2P5/6K1/8/8/8/Q7/8 w - - 0 1",
+    "forced": [
+      "a2f7"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "1k6/6QP/8/7K/8/8/8/8 w - - 0 1",
+    "forced": [
+      "h7h8q",
+      "h7h8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "k7/P7/1K6/8/1Q6/8/8/8 w - - 0 1",
+    "forced": [
+      "b4f8",
+      "b4e4"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "K6k/1Q2P3/8/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "e7e8q",
+      "e7e8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "5k2/2PQ4/K7/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "c7c8q",
+      "c7c8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "4k3/6P1/3Q4/6K1/8/8/8/8 w - - 0 1",
+    "forced": [
+      "g7g8q"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "5k2/3K3P/1Q6/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "b6f6"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "2k5/Q6P/8/3K4/8/8/8/8 w - - 0 1",
+    "forced": [
+      "h7h8q",
+      "h7h8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "k7/P7/8/K7/8/8/1Q6/8 w - - 0 1",
+    "forced": [
+      "b2b8"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "4k3/2P3K1/8/8/8/1Q6/8/8 w - - 0 1",
+    "forced": [
+      "b3e6",
+      "b3f7"
+    ],
+    "group": "queen"
+  },
+  {
+    "fen": "k6K/3QP3/8/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "e7e8q",
+      "e7e8r"
+    ],
+    "group": "pawn"
+  },
+  {
+    "fen": "k1K5/P3Q3/8/8/8/8/8/8 w - - 0 1",
+    "forced": [
+      "e7b7"
+    ],
+    "group": "queen"
+  }
+]

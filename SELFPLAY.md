@@ -102,3 +102,58 @@ python -m rlsandbox.chess.verify_selfplay results/chess/selfplay/deeper.json ben
 The initial pilot config predates the optional full-only/warm-start CLI
 flags; absent flags had their default behavior. See the report configs
 for exact seed, game count, update count and search budgets.
+
+## Experimental position-dependent piece priority
+
+The optional `--piece-priority` flag groups legal moves by source square.
+Every search iteration selects a piece using the best searched continuation
+and a PUCT exploration bonus, then selects a move within that group.
+A piece's estimate changes as its moves are visited. The initial group
+prior uses the maximum individual move prior, normalized across pieces.
+This reduces the direct advantage of having many legal moves, but it
+does not hard-code material values or guarantee optimal play.
+
+The separate `--discount .99` option discounts value backups by ply and
+uses the same discounted outcome targets during self-play training.
+Faster wins have larger positive returns, and longer losses are less
+negative. Defaults preserve the original algorithm; the experimental
+search is available in both selfplay and play commands.
+
+On the exposed replay fixture (32 mate-in-two, 16 pawn and 16 queen
+mate-in-one positions), grouped/discounted search scored 24/64 at
+32 simulations and 50/64 at 512 versus conventional search's 17/64 and
+48/64. On a new frozen fixture, the same comparisons were 24/64 vs 17/64
+and 51/64 vs 48/64. At 8192 simulations on the new 32 mate-in-two
+positions, grouped search scored 30/32 and ordinary search 28/32.
+Discount alone tied ordinary search at that budget. These are tactical
+diagnostics with the same fixed large MCP checkpoint, not Elo estimates.
+
+The new fixture was frozen before inference, with three-piece layouts
+excluded under geometric symmetry and color reversal against the
+recorded games and previously exposed fixtures; the four-piece pawn
+fixtures were generated with a fresh seed and horizontal mirror filtering
+against the previous pawn fixture. Four-piece positions were not screened
+against every past game. All 64 targets were verified by the BFS mate
+probe. The 8192-budget subset includes only the mate-in-two positions.
+
+A 12-game warm-start training round with piece groups and discount .99
+at 128 simulations yielded 134 known value labels, two decisive games,
+five rule draws, and five caps. The 8-game arena at matching search settings
+scored 62.5% against the parent (paired p=.5), insufficient for promotion.
+The exported candidate scored 24/64 and 48/64 on the reused new fixture
+at 32 and 512, respectively, so its weights have no demonstrated tactical
+gain over the original checkpoint with the same search settings.
+
+Run the ablation:
+```sh
+python -m rlsandbox.chess.dynamic_piece_eval path/to/large-mcp-checkpoint.npz report.json --fixture benchmarks/chess/tactical/dynamic-piece-frozen.json
+```
+The candidate checkpoint is a weights-only export. Run reports and
+per-position root piece scores are under `results/chess/`.
+
+The reference weights-only export is `models/chess/selfplay-mcp-large.npz`.
+Its parameter arrays match the optimizer-containing large MCP checkpoint
+(SHA-256 `89a0780199efa4032ccc18c088dbcf9f37f463d19860f0061465bacfc5f5c3f2`).
+The new three-piece fixture seed was 613041 and the pawn fixture seed
+357254 (horizontal symmetry enabled). The subsequent training run had
+zero overlap with the frozen three-piece starts under the layout key.

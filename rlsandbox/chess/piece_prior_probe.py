@@ -23,10 +23,14 @@ class PiecePrior:
         return weighted / weighted.sum(), value
 
 
-def pawn_fixture():
-    rng = np.random.default_rng(617433)
+def pawn_fixture(seed=617433, exclude=(), symmetry=False):
+    rng = np.random.default_rng(seed)
     counts = Counter()
-    seen = set()
+    def key(p):
+        if symmetry:
+            return min(p.board, tuple(p.board[i ^ 7] for i in range(64)))
+        return p.fen()
+    seen = {key(p) for p in exclude}
     rows = []
     while len(rows) < 32:
         board = [0] * 64
@@ -37,9 +41,9 @@ def pawn_fixture():
         for square, piece in zip(squares, (-KING, KING, QUEEN, PAWN)):
             board[square] = piece
         pos = Position(tuple(board), 1, "")
-        if pos.in_check(-1) or pos.in_check() or pos.fen() in seen:
+        if pos.in_check(-1) or pos.in_check() or key(pos) in seen:
             continue
-        seen.add(pos.fen())
+        seen.add(key(pos))
         mates = [m for m in pos.legal() if (child := pos.push(m)).in_check() and not child.legal()]
         pieces = {pos.board[m.src] for m in mates}
         if len(pieces) != 1:

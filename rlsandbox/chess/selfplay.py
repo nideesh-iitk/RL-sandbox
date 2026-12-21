@@ -128,6 +128,7 @@ class Node:
     n: int = 0
     total: float = 0.
     children: dict = field(default_factory=dict)
+    pieces: tuple = ()
     @property
     def q(self):
         return self.total/self.n if self.n else 0.
@@ -137,9 +138,43 @@ def terminal_value(outcome, turn):
     return 0. if outcome == "draw" else (1. if outcome == ("white" if turn == WHITE else "black") else -1.)
 
 
-def search(model, game, rng, simulations=24, explore=False, cpuct=1.5):
+def expand(node, moves, priors, piece_priority):
+    node.children = {m: Node(float(pr)) for m, pr in zip(moves, priors)}
+    if piece_priority:
+        groups = {}
+        for move, child in node.children.items():
+            groups.setdefault(move.src, []).append((move, child))
+        # One group per physical piece, with mobility-independent initial weight.
+        weights = [max(c.prior for _, c in group) for group in groups.values()]
+        total = sum(weights)
+        node.pieces = tuple((group, weight / total, sum(c.prior for _, c in group))
+                            for group, weight in zip(groups.values(), weights))
+
+
+def piece_value(group):
+    """Best explored move for this piece, from the parent's perspective."""
+    return max((-c.q for _, c in group if c.n), default=0.)
+
+
+def select_piece_move(node, cpuct):
+    # The group score is updated after each simulation through child statistics.
+    def priority(entry):
+        group, prior, _ = entry
+        visits = sum(c.n for _, c in group)
+        return piece_value(group) + cpuct * prior * math.sqrt(node.n + 1) / (1 + visits)
+    group, _, mass = max(node.pieces, key=priority)
+    visits = sum(c.n for _, c in group)
+    return max(group, key=lambda item:
+               -item[1].q + cpuct * item[1].prior / max(mass, 1e-12)
+               * math.sqrt(visits + 1) / (1 + item[1].n))
+
+
+def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
+           *, piece_priority=False, discount=1., diagnostics=None):
     if simulations < 1:
         raise ValueError("simulations must be positive")
+    if not 0 < discount <= 1:
+        raise ValueError("discount must be in (0, 1]")
     p = game.position
     legal = p.legal()
     if game.outcome(legal) is not None:
@@ -148,13 +183,16 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5):
     priors, _ = model.predict(p, legal, game.history[p.repetition_key()])
     if explore:
         priors = .75*priors + .25*rng.dirichlet(np.full(len(legal), .3))
-    root.children = {m: Node(float(pr)) for m,pr in zip(legal, priors)}
+    expand(root, legal, priors, piece_priority)
     for _ in range(simulations):
         pos, history, node = p, game.history.copy(), root
         path = [root]
         while node.children:
-            move, node = max(node.children.items(), key=lambda item:
-                -item[1].q + cpuct*item[1].prior*math.sqrt(path[-1].n+1)/(1+item[1].n))
+            if piece_priority:
+                move, node = select_piece_move(node, cpuct)
+            else:
+                move, node = max(node.children.items(), key=lambda item:
+                    -item[1].q + cpuct*item[1].prior*math.sqrt(path[-1].n+1)/(1+item[1].n))
             pos = pos.push(move)
             history[pos.repetition_key()] += 1
             path.append(node)
@@ -163,13 +201,23 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5):
         outcome = pos.outcome(moves, rep)
         if outcome is None:
             prior, value = model.predict(pos, moves, rep)
-            node.children = {m: Node(float(pr)) for m,pr in zip(moves, prior)}
+            expand(node, moves, prior, piece_priority)
         else:
             value = terminal_value(outcome, pos.turn)
         for item in reversed(path):
             item.n += 1
             item.total += value
-            value = -value
+            value = -discount * value
+    if diagnostics is not None:
+        groups = {}
+        for move, child in root.children.items():
+            groups.setdefault(move.src, []).append((move, child))
+        diagnostics["pieces"] = [
+            {"square": group[0][0].uci()[:2], "piece": p.board[src],
+             "visits": sum(c.n for _, c in group), "best_value": piece_value(group),
+             "moves": [{"move": m.uci(), "visits": c.n, "value": -c.q if c.n else None}
+                       for m,c in group]}
+            for src, group in groups.items()]
     counts = np.array([root.children[m].n for m in legal], np.float32)
     return legal, counts/counts.sum()
 
@@ -192,7 +240,8 @@ def curriculum_position(rng, close=False):
         return p
 
 
-def play_game(white, black, position, rng, simulations, limit, training=False):
+def play_game(white, black, position, rng, simulations, limit, training=False,
+              *, piece_priority=False, discount=1.):
     game = Game(position)
     samples = []
     for ply in range(limit):
@@ -200,14 +249,16 @@ def play_game(white, black, position, rng, simulations, limit, training=False):
             break
         p = game.position
         model = white if p.turn == WHITE else black
-        moves, pi = search(model, game, rng, simulations, training)
+        moves, pi = search(model, game, rng, simulations, training,
+                           piece_priority=piece_priority, discount=discount)
         if training:
             samples.append((encode(p, game.history[p.repetition_key()]), actions(p,moves), pi, p.turn))
         idx = int(rng.choice(len(moves), p=pi/pi.sum())) if training and ply < 20 else int(np.argmax(pi))
         game.play(moves[idx], checked=False)
     result = game.outcome()
-    labeled = [(x,a,pi,None if result is None else terminal_value(result,turn))
-               for x,a,pi,turn in samples]
+    labeled = [(x,a,pi,None if result is None else
+                terminal_value(result,turn)*discount**(len(samples)-i))
+               for i,(x,a,pi,turn) in enumerate(samples)]
     return labeled, {"fen": position.fen(), "moves": game.moves, "outcome": result or "cap"}
 
 
@@ -238,7 +289,8 @@ def openings(seed, pairs, forbidden):
     return positions
 
 
-def arena(candidate, incumbent, manifest, seed, simulations, full_limit, end_limit):
+def arena(candidate, incumbent, manifest, seed, simulations, full_limit, end_limit,
+          *, piece_priority=False, discount=1.):
     rng = np.random.default_rng(seed)
     games = []
     differences = []
@@ -247,7 +299,8 @@ def arena(candidate, incumbent, manifest, seed, simulations, full_limit, end_lim
         for color in (WHITE, BLACK):
             _, record = play_game(candidate if color == WHITE else incumbent,
                                   incumbent if color == WHITE else candidate, p, rng,
-                                  simulations, full_limit if kind == "full" else end_limit)
+                                  simulations, full_limit if kind == "full" else end_limit,
+                                  piece_priority=piece_priority, discount=discount)
             score = .5 if record["outcome"] in ("draw","cap") else float(
                 record["outcome"] == ("white" if color == WHITE else "black"))
             scores.append(score)
@@ -278,6 +331,8 @@ def run(args):
     champion_path = "incumbent.npz" if args.incumbent else "initial.npz"
     if args.incumbent:
         champion.save(out/champion_path)
+    search_options = dict(piece_priority=getattr(args, "piece_priority", False),
+                          discount=getattr(args, "discount", 1.))
     replay = deque(maxlen=args.replay)
     training_starts = set()
     reserved = set()
@@ -305,7 +360,7 @@ def run(args):
                 kind = "endgame"
             training_starts.add(position_key(p))
             examples, record = play_game(model,model,p,rng,args.simulations,
-                                         args.full_limit if kind=="full" else args.end_limit,True)
+                                         args.full_limit if kind=="full" else args.end_limit,True, **search_options)
             replay.extend(examples)
             labels += sum(e[-1] is not None for e in examples)
             records.append(dict(record, kind=kind))
@@ -316,7 +371,7 @@ def run(args):
         path = f"round-{i+1:03d}.npz"
         model.save(out/path)
         evaluated = arena(model,champion,manifests[i],args.eval_seed+i,args.eval_simulations,
-                          args.full_limit,args.end_limit)
+                          args.full_limit,args.end_limit, **search_options)
         entry = {"candidate":path,"incumbent":champion_path,"training":records,"known_value_labels":labels,
                  "replay_size":len(replay),"losses":losses,"arena":evaluated}
         if evaluated["promoted"]:
@@ -343,7 +398,13 @@ def main():
     p.add_argument("--incumbent", help="Separate frozen arena opponent; defaults to initial model")
     p.add_argument("--full-only",action="store_true",help="Train every game from the standard initial chess position")
     p.add_argument("--close-curriculum",action="store_true",help="Sample attacker king within three squares of defender")
+    p.add_argument("--piece-priority", action="store_true",
+                   help="Use position-dependent piece groups in search")
+    p.add_argument("--discount", type=float, default=1.,
+                   help="Per-ply outcome discount, e.g. .99 for faster wins")
     args = p.parse_args()
+    if not 0 < args.discount <= 1:
+        p.error("discount must be in (0, 1]")
     if any(v<1 for k,v in vars(args).items() if type(v) is int and k not in ("seed","eval_seed")):
         p.error("budgets must be positive")
     run(args)

@@ -38,6 +38,28 @@ class SelfPlayTests(unittest.TestCase):
         self.assertEqual(terminal_value("white",WHITE),1)
         self.assertEqual(terminal_value("white",BLACK),-1)
 
+    def test_dynamic_piece_search_and_discount(self):
+        class Uniform:
+            def predict(self,p,moves,rep):
+                return np.full(len(moves),1/len(moves)), 0.
+        game = Game(Position.from_fen("7k/8/5KQ1/8/8/8/8/8 w - - 0 1"))
+        stats = {}
+        moves, pi = search(Uniform(),game,self.rng,128,
+                           piece_priority=True,discount=.99,diagnostics=stats)
+        self.assertAlmostEqual(float(pi.sum()),1.,places=6)
+        self.assertEqual(sum(p["visits"] for p in stats["pieces"]),128)
+        self.assertEqual({p["square"] for p in stats["pieces"]},
+                         {m.uci()[:2] for m in moves})
+        self.assertEqual(game.position.push(moves[int(np.argmax(pi))]).outcome(),"white")
+        with self.assertRaises(ValueError):
+            search(Uniform(),game,self.rng,10,discount=0)
+        samples, trace = play_game(Uniform(),Uniform(),game.position,self.rng,128,1,
+                                   True,piece_priority=True,discount=.99)
+        if trace["outcome"] == "white":
+            self.assertAlmostEqual(samples[0][-1],.99)
+        else:
+            self.assertIsNone(samples[0][-1])
+
     def test_training_and_checkpoint(self):
         p = Position.from_fen()
         a = actions(p,p.legal())
