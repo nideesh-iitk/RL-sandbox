@@ -23,9 +23,11 @@ def main():
     p.add_argument("--simulations",type=int,default=64,help="Search budget for selfplay model")
     p.add_argument("--piece-priority",action="store_true")
     p.add_argument("--discount",type=float,default=1.)
+    p.add_argument("--proof-search",action="store_true")
     p.add_argument("--cache-entries", type=int, default=0)
     a=p.parse_args();rng=np.random.default_rng(a.seed)
     if a.cache_entries<0:p.error("cache entries must be nonnegative")
+    if a.proof_search and a.model_type!="selfplay":p.error("proof search requires selfplay model")
     if a.cache_entries and a.model_type!="selfplay":p.error("cache requires selfplay model")
     if a.simulations<1:p.error("simulations must be positive")
     if not 0<a.discount<=1:p.error("discount must be in (0, 1]")
@@ -56,7 +58,7 @@ def main():
                 if m in legal:break
                 print("Illegal move")
         elif net is not None and (not a.watch or pos.turn!=human):
-            moves,pi=tree_search(net,g,rng,a.simulations,piece_priority=a.piece_priority,discount=a.discount)
+            moves,pi=tree_search(net,g,rng,a.simulations,piece_priority=a.piece_priority,discount=a.discount,proof_search=a.proof_search)
             m=moves[int(np.argmax(pi))]
         elif a.mode=="kqk" and a.model_type in ("residual","search"):
             m=model(pos,rng) if pos.turn==attacker else defender_move(pos,rng,"defensive")

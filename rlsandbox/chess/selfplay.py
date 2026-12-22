@@ -130,6 +130,7 @@ class Node:
     total: float = 0.
     children: dict = field(default_factory=dict)
     pieces: tuple = ()
+    proof: int | None = None  # exact WDL from this node's side to move
     @property
     def q(self):
         return self.total/self.n if self.n else 0.
@@ -157,13 +158,47 @@ def piece_value(group):
     return max((-c.q for _, c in group if c.n), default=0.)
 
 
-def select_piece_move(node, cpuct):
+def update_proof(node):
+    """Propagate exact WDL only from directly adjudicated descendants."""
+    if not node.children:
+        return
+    children = [child.proof for child in node.children.values()]
+    if -1 in children:
+        node.proof = 1
+    elif all(result is not None for result in children):
+        node.proof = max(-result for result in children)
+
+
+def proof_policy(root, legal, counts):
+    """Prefer proven best moves; do not teach a proven loss if avoidable."""
+    if root.proof is not None:
+        allowed = np.array([root.children[m].proof == -root.proof for m in legal])
+    else:
+        allowed = np.array([root.children[m].proof != 1 for m in legal])
+    weights = counts * allowed
+    if not weights.sum():
+        # A tiny budget may prove its only visited action loses. Fall back
+        # to legal priors on the remaining moves rather than invent visits.
+        weights = np.array([root.children[m].prior for m in legal], np.float32) * allowed
+    if not weights.sum():
+        weights = allowed.astype(np.float32)
+    return weights / weights.sum()
+
+
+def select_piece_move(node, cpuct, proof_search=False):
     # The group score is updated after each simulation through child statistics.
     def priority(entry):
         group, prior, _ = entry
         visits = sum(c.n for _, c in group)
         return piece_value(group) + cpuct * prior * math.sqrt(node.n + 1) / (1 + visits)
-    group, _, mass = max(node.pieces, key=priority)
+    groups = node.pieces
+    if proof_search:
+        groups = []
+        for group, prior, _ in node.pieces:
+            active = [(m, c) for m, c in group if c.proof is None]
+            if active:
+                groups.append((active, prior, sum(c.prior for _, c in active)))
+    group, _, mass = max(groups, key=priority)
     visits = sum(c.n for _, c in group)
     return max(group, key=lambda item:
                -item[1].q + cpuct * item[1].prior / max(mass, 1e-12)
@@ -171,7 +206,7 @@ def select_piece_move(node, cpuct):
 
 
 def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
-           *, piece_priority=False, discount=1., diagnostics=None):
+           *, piece_priority=False, discount=1., proof_search=False, diagnostics=None):
     if simulations < 1:
         raise ValueError("simulations must be positive")
     if not 0 < discount <= 1:
@@ -187,13 +222,18 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
         priors = .75*priors + .25*rng.dirichlet(np.full(len(legal), .3))
     expand(root, legal, priors, piece_priority)
     for _ in range(simulations):
+        if proof_search and root.proof is not None:
+            break
         pos, history, node = p, game.history.copy(), root
         path = [root]
         while node.children:
             if piece_priority:
-                move, node = select_piece_move(node, cpuct)
+                move, node = select_piece_move(node, cpuct, proof_search)
             else:
-                move, node = max(node.children.items(), key=lambda item:
+                candidates = node.children.items()
+                if proof_search:
+                    candidates = ((m, c) for m, c in candidates if c.proof is None)
+                move, node = max(candidates, key=lambda item:
                     -item[1].q + cpuct*item[1].prior*math.sqrt(path[-1].n+1)/(1+item[1].n))
             pos = pos.push(move)
             history[pos.repetition_key()] += 1
@@ -206,11 +246,24 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
             expand(node, moves, prior, piece_priority)
         else:
             value = terminal_value(outcome, pos.turn)
+            if proof_search:
+                node.proof = int(value)
+                # Only a newly proved child can change its parent. A
+                # still-unknown parent cannot change any ancestor's WDL.
+                for parent in reversed(path[:-1]):
+                    update_proof(parent)
+                    if parent.proof is None:
+                        break
         for item in reversed(path):
             item.n += 1
             item.total += value
             value = -discount * value
     if diagnostics is not None:
+        if proof_search:
+            diagnostics["proof"] = root.proof
+            diagnostics["simulations_used"] = root.n
+            diagnostics["move_proofs"] = {m.uci(): None if c.proof is None else -c.proof
+                                          for m, c in root.children.items()}
         groups = {}
         for move, child in root.children.items():
             groups.setdefault(move.src, []).append((move, child))
@@ -221,7 +274,7 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
                        for m,c in group]}
             for src, group in groups.items()]
     counts = np.array([root.children[m].n for m in legal], np.float32)
-    return list(legal), counts/counts.sum()
+    return list(legal), proof_policy(root, legal, counts) if proof_search else counts/counts.sum()
 
 
 def curriculum_position(rng, close=False):
@@ -243,7 +296,7 @@ def curriculum_position(rng, close=False):
 
 
 def play_game(white, black, position, rng, simulations, limit, training=False,
-              *, piece_priority=False, discount=1.):
+              *, piece_priority=False, discount=1., proof_search=False):
     game = Game(position)
     samples = []
     for ply in range(limit):
@@ -252,7 +305,7 @@ def play_game(white, black, position, rng, simulations, limit, training=False,
         p = game.position
         model = white if p.turn == WHITE else black
         moves, pi = search(model, game, rng, simulations, training,
-                           piece_priority=piece_priority, discount=discount)
+                           piece_priority=piece_priority, discount=discount, proof_search=proof_search)
         if training:
             samples.append((encode(p, game.history[p.repetition_key()]), actions(p,moves), pi, p.turn))
         idx = int(rng.choice(len(moves), p=pi/pi.sum())) if training and ply < 20 else int(np.argmax(pi))
@@ -292,7 +345,7 @@ def openings(seed, pairs, forbidden):
 
 
 def arena(candidate, incumbent, manifest, seed, simulations, full_limit, end_limit,
-          *, piece_priority=False, discount=1.):
+          *, piece_priority=False, discount=1., proof_search=False):
     rng = np.random.default_rng(seed)
     games = []
     differences = []
@@ -302,7 +355,7 @@ def arena(candidate, incumbent, manifest, seed, simulations, full_limit, end_lim
             _, record = play_game(candidate if color == WHITE else incumbent,
                                   incumbent if color == WHITE else candidate, p, rng,
                                   simulations, full_limit if kind == "full" else end_limit,
-                                  piece_priority=piece_priority, discount=discount)
+                                  piece_priority=piece_priority, discount=discount, proof_search=proof_search)
             score = .5 if record["outcome"] in ("draw","cap") else float(
                 record["outcome"] == ("white" if color == WHITE else "black"))
             scores.append(score)
@@ -334,7 +387,8 @@ def run(args):
     if args.incumbent:
         champion.save(out/champion_path)
     search_options = dict(piece_priority=getattr(args, "piece_priority", False),
-                          discount=getattr(args, "discount", 1.))
+                          discount=getattr(args, "discount", 1.),
+                          proof_search=getattr(args, "proof_search", False))
     cache_entries = getattr(args, "cache_entries", 0)
     if cache_entries < 0:
         raise ValueError("cache entries must be nonnegative")
@@ -413,6 +467,8 @@ def main():
                    help="Use position-dependent piece groups in search")
     p.add_argument("--discount", type=float, default=1.,
                    help="Per-ply outcome discount, e.g. .99 for faster wins")
+    p.add_argument("--proof-search", action="store_true",
+                   help="Propagate exact terminal WDL proofs and stop solved roots early")
     p.add_argument("--cache-entries", type=int, default=0,
                    help="Exact legal/prediction LRU entries per snapshot (0 disables)")
     args = p.parse_args()
