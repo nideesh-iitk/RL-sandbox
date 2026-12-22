@@ -70,5 +70,11 @@
     "model_type": "selfplay",
     "status": "experimental dynamic piece training candidate; no promotion",
     "sha256": "e75af3098727440db7a9988df28a4636a8b2e371649acc5d7e1d5b4e7dccc260"
+  },
+  "selfplay-proof-experimental": {
+    "path": "models/chess/selfplay-proof-experimental.npz",
+    "model_type": "selfplay",
+    "status": "rejected experimental proof-search candidate; 46.875% arena score vs parent; weights-only",
+    "sha256": "2996f98e8fefec2762d78d3a172de678ec4c2816f98255ba514ccf8d11f05fe1"
   }
 }

@@ -213,3 +213,88 @@ less elapsed time). Each trial avoided 8,210 legal-move computations and
 depends on board distribution, budget, model and hardware; no GPU or
 persistent database benefit is claimed. Detailed results:
 `results/chess/cache-benchmark.json`.
+
+## Exact terminal-proof search (experimental, opt-in)
+
+`--proof-search` extends the existing PUCT and piece-priority paths with
+exact win/draw/loss (WDL) propagation from terminal rule adjudications.
+A node is a proven win if any child is a proven loss for the opponent.
+It is a proven draw/loss only when all children have exact proofs and
+the maximum negated child WDL is zero/minus one. Unknown neural estimates
+never become proofs. Solved branches are skipped while exploring unknown
+alternatives; on a proven root, search stops and the policy is restricted to
+proven optimal moves. An unresolved root excludes proven-losing moves;
+if all visited choices lose, it falls back to legal priors on alternatives.
+This changes policy targets intentionally, not merely computational cost.
+The proof is local to that history-specific search tree. Neither the
+persistent vector store nor the exact prediction cache stores these
+proofs. WDL does not guarantee the shortest mate; discount affects ordinary
+statistical backups, not WDL validity.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -m rlsandbox.chess.selfplay runs/proof-new \
+  --checkpoint models/chess/selfplay-mcp-large.npz --proof-search \
+  --cache-entries 12000 --piece-priority --discount .99
+python -m rlsandbox.chess.play --model-type selfplay \
+  --checkpoint models/chess/selfplay-mcp-large.npz --proof-search --cache-entries 12000
+```
+
+### Frozen tactical comparison
+
+48 three-piece positions (12 per queen/rook and mate-one/mate-two stratum)
+were frozen with seed 902733 before inference. The generator excluded 5,403
+known layouts under geometric and color symmetry, using historical tactical
+fixtures, four recorded repository self-play reports, the preceding cache
+training smoke test and the saved vector-neighbor audit. The local smoke
+report and audit are referenced by hash; they are not required to evaluate
+the committed fixture. Not every historical training trajectory was available,
+so this is a narrow new fixture, not a fully independent global chess test.
+All forced-mate targets are verified by breadth-first minimax using the
+sandbox rules (not an external chess engine).
+
+| Cap | Plain PUCT hits | Proof PUCT hits | Plain simulations | Proof simulations |
+|---:|---:|---:|---:|---:|
+| 32 | 21/48 | 22/48 | 1,536 | 1,186 |
+| 128 | 31/48 | 32/48 | 6,144 | 3,332 |
+| 512 | 39/48 | 39/48 | 24,576 | 7,769 |
+
+Both modes use the same frozen large checkpoint, discount .99, cold exact
+cache (4,096 entries), and maximum budget. At 512 simulations, the proof
+mode used 68.4% fewer simulations with unchanged tactical accuracy, and
+14.0% less measured wall time (1.866 vs 1.605 s on this CPU, single-threaded
+BLAS; one pass). The grouped-search ablation scored 21/23, 33/33 and
+39/39 at 32, 128 and 512 respectively (plain/proof); at 512 it used 8,482
+instead of 24,576 simulations. Modest low-budget hit changes are descriptive,
+not a statistically established strength gain. Proof propagation was
+optimized after the initial pass; all 576 chosen moves, hits, proof outcomes
+and simulation counts matched exactly on the repeated fixture.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rlsandbox.chess.proof_benchmark evaluate \
+  models/chess/selfplay-mcp-large.npz benchmarks/chess/tactical/proof-frozen.json \
+  results/new-proof-results.json --budgets 32 128 512
+```
+
+Raw results in `results/chess/proof-benchmark.json` use a compact columns
+format, with fixture index resolving full FEN, group and target. All 57
+regression tests passed locally.
+
+### Executed proof-search training round
+
+A 16-game warm start from the large MCP reference used grouped search,
+proof propagation, discount .99 and a 12,000-entry exact cache; 64
+simulations per move and 80 updates. Four full-chess and four endgame
+opening pairs were frozen before training (16 arena games, color swapped).
+Training produced two checkmates, 14 caps and only 27 known outcome labels.
+The candidate scored 46.875% overall (50% full chess, 43.75% endgames);
+paired sign-test p=1.0, so it was **rejected**. Replaying the exact run
+after the propagation optimization reproduced every training and arena
+record, parameter and Adam array. The checked game replay validated all
+32 games and 1,530 moves. This is one consumed exploratory arena; it
+cannot demonstrate a playing-strength improvement.
+
+Reports: `results/chess/proof-training.json` and
+`benchmarks/chess/tactical/proof-arena.json`.
+The rejected candidate is preserved as a weights-only export at
+`models/chess/selfplay-proof-experimental.npz`. The reference was not
+replaced. Full optimizer state is not included in the GitHub export.
