@@ -1,0 +1,159 @@
+{
+  "config": {
+    "output": "fresh-output-directory",
+    "seed": 45182,
+    "eval_seed": 45183,
+    "rounds": 2,
+    "games": 4,
+    "simulations": 32,
+    "eval_simulations": 24,
+    "full_limit": 24,
+    "end_limit": 24,
+    "pairs": 2,
+    "width": 48,
+    "updates": 10,
+    "replay": 12000,
+    "batch": 16,
+    "checkpoint": "models/chess/selfplay-mcp-large.npz",
+    "incumbent": null,
+    "full_only": false,
+    "close_curriculum": false,
+    "piece_priority": false,
+    "discount": 1.0,
+    "cache_entries": 4096
+  },
+  "checkpoint_sha256": "350bbd71d9529720c231d1f32052726467129044087ffc34ed75cf1c7df3375d",
+  "manifest_sha256": "645b1b4b6d7811ce8988f357b81482199bbd296599cd7b9305a006bec4ad79ed",
+  "rounds": [
+    {
+      "round": 1,
+      "checkpoint_array_equality": true,
+      "array_count": 19,
+      "report_equality_except_cache": true,
+      "training_outcomes": [
+        "cap",
+        "draw",
+        "cap",
+        "cap"
+      ],
+      "known_value_labels": 23,
+      "arena_score": 0.5,
+      "cache": {
+        "training": {
+          "legal": {
+            "hits": 886,
+            "misses": 2249,
+            "evictions": 0,
+            "entries": 2249,
+            "capacity": 4096
+          },
+          "prediction": {
+            "hits": 665,
+            "misses": 2424,
+            "evictions": 0,
+            "entries": 2424,
+            "capacity": 4096
+          }
+        },
+        "candidate": {
+          "legal": {
+            "hits": 1001,
+            "misses": 1349,
+            "evictions": 0,
+            "entries": 1349,
+            "capacity": 4096
+          },
+          "prediction": {
+            "hits": 465,
+            "misses": 1836,
+            "evictions": 0,
+            "entries": 1836,
+            "capacity": 4096
+          }
+        },
+        "incumbent": {
+          "legal": {
+            "hits": 1026,
+            "misses": 1299,
+            "evictions": 0,
+            "entries": 1299,
+            "capacity": 4096
+          },
+          "prediction": {
+            "hits": 512,
+            "misses": 1770,
+            "evictions": 0,
+            "entries": 1770,
+            "capacity": 4096
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "checkpoint_array_equality": true,
+      "array_count": 19,
+      "report_equality_except_cache": true,
+      "training_outcomes": [
+        "cap",
+        "cap",
+        "cap",
+        "draw"
+      ],
+      "known_value_labels": 12,
+      "arena_score": 0.5,
+      "cache": {
+        "training": {
+          "legal": {
+            "hits": 848,
+            "misses": 1924,
+            "evictions": 0,
+            "entries": 1924,
+            "capacity": 4096
+          },
+          "prediction": {
+            "hits": 559,
+            "misses": 2166,
+            "evictions": 0,
+            "entries": 2166,
+            "capacity": 4096
+          }
+        },
+        "candidate": {
+          "legal": {
+            "hits": 768,
+            "misses": 1282,
+            "evictions": 0,
+            "entries": 1282,
+            "capacity": 4096
+          },
+          "prediction": {
+            "hits": 338,
+            "misses": 1650,
+            "evictions": 0,
+            "entries": 1650,
+            "capacity": 4096
+          }
+        },
+        "incumbent": {
+          "legal": {
+            "hits": 739,
+            "misses": 1311,
+            "evictions": 0,
+            "entries": 1311,
+            "capacity": 4096
+          },
+          "prediction": {
+            "hits": 342,
+            "misses": 1650,
+            "evictions": 0,
+            "entries": 1650,
+            "capacity": 4096
+          }
+        }
+      }
+    }
+  ],
+  "champion": "initial.npz",
+  "unit_tests": 52
+}

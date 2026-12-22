@@ -7,6 +7,7 @@ from .experiment import endgame,model_policy
 from .endgame_v2 import ResidualDQN,model_policy as residual_policy
 from .policy_search import policy as search_policy
 from .selfplay import Network, search as tree_search
+from .search_cache import CachedNetwork
 
 def load_policy(path,model_type):
     if model_type=="dqn":return model_policy(ChessDQN.load(path))
@@ -22,13 +23,17 @@ def main():
     p.add_argument("--simulations",type=int,default=64,help="Search budget for selfplay model")
     p.add_argument("--piece-priority",action="store_true")
     p.add_argument("--discount",type=float,default=1.)
+    p.add_argument("--cache-entries", type=int, default=0)
     a=p.parse_args();rng=np.random.default_rng(a.seed)
+    if a.cache_entries<0:p.error("cache entries must be nonnegative")
+    if a.cache_entries and a.model_type!="selfplay":p.error("cache requires selfplay model")
     if a.simulations<1:p.error("simulations must be positive")
     if not 0<a.discount<=1:p.error("discount must be in (0, 1]")
     g=Game(Position.from_fen(a.fen) if a.fen else endgame(a.seed) if a.mode=="kqk" else Position.from_fen())
     if a.model_type in ("residual","search") and a.mode!="kqk":p.error("Endgame-specific model; use --mode kqk")
     if a.model_type=="selfplay" and not a.checkpoint:p.error("Selfplay model requires --checkpoint")
     net=Network.load(a.checkpoint) if a.model_type=="selfplay" else None
+    if net is not None and a.cache_entries:net=CachedNetwork(net,a.cache_entries)
     model=load_policy(a.checkpoint,a.model_type) if a.checkpoint and net is None else heuristic_move
     attacker=None
     if a.mode=="kqk":

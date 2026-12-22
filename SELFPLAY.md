@@ -157,3 +157,59 @@ Its parameter arrays match the optimizer-containing large MCP checkpoint
 The new three-piece fixture seed was 613041 and the pawn fixture seed
 357254 (horizontal symmetry enabled). The subsequent training run had
 zero overlap with the frozen three-piece starts under the layout key.
+
+## Exact search-evaluation cache (opt-in)
+
+The position-vector audit found that high cosine similarity does not preserve
+immediate mating opportunities: in its 254-board matched endgame test, the
+trained embedding's nearest-neighbor label agreed on only 123 boards. Therefore
+approximate neighbors are not used for move targets, value backups or search
+result reuse.
+
+Instead, enable an exact, bounded in-memory cache in normal self-play or play:
+
+```sh
+OPENBLAS_NUM_THREADS=1 python -m rlsandbox.chess.selfplay runs/cache-training \
+  --checkpoint models/chess/selfplay-mcp-large.npz --cache-entries 12000
+python -m rlsandbox.chess.play --model-type selfplay \
+  --checkpoint models/chess/selfplay-mcp-large.npz --cache-entries 12000
+```
+
+The legal-move cache keys the complete board, side to move, castling rights
+and raw en passant square. The neural-prediction cache additionally includes
+the halfmove clock, repetition count and exact ordered legal actions.
+Fullmove number does not affect either computation. LRU eviction bounds each
+cache by entries, not bytes. Predictions belong to an independent frozen
+model snapshot; training creates a new snapshot every round and separate
+candidate/incumbent snapshots for the arena. Search still evaluates terminal
+conditions from the actual path history and recomputes PUCT, visit counts,
+root noise and backups. No approximate targets, search-tree sharing or
+persistent outcome cache. Set the entry count to zero (default) to disable.
+
+The performance benchmark compares paired identical self-play starts and
+random seeds over repeated cold-cache runs. It hashes each full game trace
+and training sample, and rejects any mismatch.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m rlsandbox.chess.cache_benchmark \
+  models/chess/selfplay-mcp-large.npz results/my-new-cache-bench.json \
+  --games 12 --simulations 64 --limit 40 --trials 3
+```
+
+A separate two-round paired training smoke test used identical initial
+weights, seeds, training budgets and arena manifests. The report and every
+parameter/Adam array matched bit-for-bit with and without caching in this
+runtime. Both scored 50% in the tiny arenas; neither promoted a candidate.
+This validates execution equivalence, not strength improvement. See
+`results/chess/cache-training-equivalence.json`. All 52 regression tests
+passed locally.
+
+Measured on Python 3.12.16 / NumPy 2.3.5, single-threaded BLAS, 12 games
+(323 actual plies per trial), 64 simulations per move, three alternating-order
+trials: median uncached 6.247 s, cached 5.550 s (1.126x throughput; 11.2%
+less elapsed time). Each trial avoided 8,210 legal-move computations and
+5,606 model predictions, with zero trace/sample hash mismatches. The
+12,000-entry capacities were reached and exercised LRU eviction. Timing
+depends on board distribution, budget, model and hardware; no GPU or
+persistent database benefit is claimed. Detailed results:
+`results/chess/cache-benchmark.json`.
