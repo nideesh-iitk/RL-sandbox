@@ -12,6 +12,7 @@ import json
 import math
 import numpy as np
 from .rules import Position, Game, WHITE, BLACK, KING, QUEEN, ROOK, KNIGHT, BISHOP
+from .search_cache import CachedNetwork
 
 INPUT = 768 + 4 + 64 + 2
 OUTPUT = 64 + 64 + 5
@@ -176,7 +177,8 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
     if not 0 < discount <= 1:
         raise ValueError("discount must be in (0, 1]")
     p = game.position
-    legal = p.legal()
+    legal_moves = model.legal if isinstance(model, CachedNetwork) else Position.legal
+    legal = legal_moves(p)
     if game.outcome(legal) is not None:
         raise ValueError("cannot search a finished game")
     root = Node()
@@ -196,7 +198,7 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
             pos = pos.push(move)
             history[pos.repetition_key()] += 1
             path.append(node)
-        moves = pos.legal()
+        moves = legal_moves(pos)
         rep = history[pos.repetition_key()]
         outcome = pos.outcome(moves, rep)
         if outcome is None:
@@ -219,7 +221,7 @@ def search(model, game, rng, simulations=24, explore=False, cpuct=1.5,
                        for m,c in group]}
             for src, group in groups.items()]
     counts = np.array([root.children[m].n for m in legal], np.float32)
-    return legal, counts/counts.sum()
+    return list(legal), counts/counts.sum()
 
 
 def curriculum_position(rng, close=False):
@@ -333,6 +335,9 @@ def run(args):
         champion.save(out/champion_path)
     search_options = dict(piece_priority=getattr(args, "piece_priority", False),
                           discount=getattr(args, "discount", 1.))
+    cache_entries = getattr(args, "cache_entries", 0)
+    if cache_entries < 0:
+        raise ValueError("cache entries must be nonnegative")
     replay = deque(maxlen=args.replay)
     training_starts = set()
     reserved = set()
@@ -349,6 +354,7 @@ def run(args):
     for i in range(args.rounds):
         records = []
         labels = 0
+        actor = CachedNetwork(model, cache_entries) if cache_entries else model
         for j in range(args.games):
             if args.full_only or j % 4 == 0:
                 p = Position.from_fen()
@@ -359,7 +365,7 @@ def run(args):
                     p = curriculum_position(rng, close=args.close_curriculum)
                 kind = "endgame"
             training_starts.add(position_key(p))
-            examples, record = play_game(model,model,p,rng,args.simulations,
+            examples, record = play_game(actor,actor,p,rng,args.simulations,
                                          args.full_limit if kind=="full" else args.end_limit,True, **search_options)
             replay.extend(examples)
             labels += sum(e[-1] is not None for e in examples)
@@ -370,10 +376,15 @@ def run(args):
             losses.append(model.train_batch([replay[int(k)] for k in idx]))
         path = f"round-{i+1:03d}.npz"
         model.save(out/path)
-        evaluated = arena(model,champion,manifests[i],args.eval_seed+i,args.eval_simulations,
+        candidate_actor = CachedNetwork(model, cache_entries) if cache_entries else model
+        incumbent_actor = CachedNetwork(champion, cache_entries) if cache_entries else champion
+        evaluated = arena(candidate_actor,incumbent_actor,manifests[i],args.eval_seed+i,args.eval_simulations,
                           args.full_limit,args.end_limit, **search_options)
         entry = {"candidate":path,"incumbent":champion_path,"training":records,"known_value_labels":labels,
                  "replay_size":len(replay),"losses":losses,"arena":evaluated}
+        if cache_entries:
+            entry["cache"] = {"training": actor.stats(), "candidate": candidate_actor.stats(),
+                              "incumbent": incumbent_actor.stats()}
         if evaluated["promoted"]:
             champion = Network.load(out/path)
             champion_path = path
@@ -402,10 +413,14 @@ def main():
                    help="Use position-dependent piece groups in search")
     p.add_argument("--discount", type=float, default=1.,
                    help="Per-ply outcome discount, e.g. .99 for faster wins")
+    p.add_argument("--cache-entries", type=int, default=0,
+                   help="Exact legal/prediction LRU entries per snapshot (0 disables)")
     args = p.parse_args()
+    if args.cache_entries < 0:
+        p.error("cache entries must be nonnegative")
     if not 0 < args.discount <= 1:
         p.error("discount must be in (0, 1]")
-    if any(v<1 for k,v in vars(args).items() if type(v) is int and k not in ("seed","eval_seed")):
+    if any(v<1 for k,v in vars(args).items() if type(v) is int and k not in ("seed","eval_seed","cache_entries")):
         p.error("budgets must be positive")
     run(args)
 

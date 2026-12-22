@@ -1,0 +1,536 @@
+{
+  "checkpoint_sha256": "350bbd71d9529720c231d1f32052726467129044087ffc34ed75cf1c7df3375d",
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "config": {
+    "games": 12,
+    "simulations": 64,
+    "limit": 40,
+    "capacity": 12000,
+    "seed": 346151,
+    "trials": 3
+  },
+  "median_seconds": {
+    "uncached": 6.246973104000006,
+    "cached": 5.550239526999974
+  },
+  "median_speedup": 1.125532163722064,
+  "trials": [
+    {
+      "uncached": {
+        "seconds": 6.558476827999982,
+        "games": [
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "20e15d6c0aa6b210b6d64c0a07d591ae689a5251f477740dff190ef4fe1fc458"
+          },
+          {
+            "fen": "8/8/8/8/8/8/4K3/4R2k b - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "d71fce0372c08e98a2c8311fbbd044d770c8dc2210a72d73b2b76ff4a2f99f1a"
+          },
+          {
+            "fen": "8/8/6Q1/8/8/5K2/8/3k4 b - - 0 1",
+            "plies": 19,
+            "outcome": "draw",
+            "digest": "2320924a100cdb8127191942a6ba1d349a3d4255c7308548c8287dad82609953"
+          },
+          {
+            "fen": "8/1q6/8/8/5k2/8/8/5K2 b - - 0 1",
+            "plies": 4,
+            "outcome": "draw",
+            "digest": "4839cf1914797fb75f8bb74a9b4f5ec3208489dc9232abaa6c877a9a1861fa70"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "1a7331227f24406bd6e843ff3293ddf2ce43ba7da66d3943b628076941f91684"
+          },
+          {
+            "fen": "8/8/4r3/8/4k2K/8/8/8 w - - 0 1",
+            "plies": 17,
+            "outcome": "draw",
+            "digest": "c841e8e1a2dcdf6f0b5cb4197bf0f3dc55d2bbd59c01067e8145ff7ddcd35c65"
+          },
+          {
+            "fen": "8/8/r7/8/7K/8/8/7k b - - 0 1",
+            "plies": 22,
+            "outcome": "draw",
+            "digest": "d5df34d2c4be9189ff1a536de0dbb7d62a37ba83ab7cb9b7425284b742ded3b6"
+          },
+          {
+            "fen": "7k/4K3/8/8/8/2Q5/8/8 b - - 0 1",
+            "plies": 13,
+            "outcome": "draw",
+            "digest": "90db7dbac1313a8b01863e7cd72ec6af8dd454d003619e912974d284967a88ff"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "ec93fb2d1e8485c28b6b707e3db1d0f8fcc6ffd5b5a4a3a882b9b5b3155a1eb0"
+          },
+          {
+            "fen": "1R2k3/8/2K5/8/8/8/8/8 b - - 0 1",
+            "plies": 25,
+            "outcome": "draw",
+            "digest": "ae4be3de5110c804cb9d4b65528bc39a49567f38f518c9092a06408075e2f4a1"
+          },
+          {
+            "fen": "3r4/8/8/5k1K/8/8/8/8 w - - 0 1",
+            "plies": 23,
+            "outcome": "draw",
+            "digest": "c15489831a49c1b290b9c47629484b95a1da5abb1c8c825603dd7fd89eadd388"
+          },
+          {
+            "fen": "1K1k4/8/8/r7/8/8/8/8 w - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "8e59d431ff59422ac8fd4a41c1c4cb8f3c2d60a13e374e6ff7d06c8612379860"
+          }
+        ]
+      },
+      "cached": {
+        "seconds": 5.553587107999988,
+        "games": [
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "20e15d6c0aa6b210b6d64c0a07d591ae689a5251f477740dff190ef4fe1fc458"
+          },
+          {
+            "fen": "8/8/8/8/8/8/4K3/4R2k b - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "d71fce0372c08e98a2c8311fbbd044d770c8dc2210a72d73b2b76ff4a2f99f1a"
+          },
+          {
+            "fen": "8/8/6Q1/8/8/5K2/8/3k4 b - - 0 1",
+            "plies": 19,
+            "outcome": "draw",
+            "digest": "2320924a100cdb8127191942a6ba1d349a3d4255c7308548c8287dad82609953"
+          },
+          {
+            "fen": "8/1q6/8/8/5k2/8/8/5K2 b - - 0 1",
+            "plies": 4,
+            "outcome": "draw",
+            "digest": "4839cf1914797fb75f8bb74a9b4f5ec3208489dc9232abaa6c877a9a1861fa70"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "1a7331227f24406bd6e843ff3293ddf2ce43ba7da66d3943b628076941f91684"
+          },
+          {
+            "fen": "8/8/4r3/8/4k2K/8/8/8 w - - 0 1",
+            "plies": 17,
+            "outcome": "draw",
+            "digest": "c841e8e1a2dcdf6f0b5cb4197bf0f3dc55d2bbd59c01067e8145ff7ddcd35c65"
+          },
+          {
+            "fen": "8/8/r7/8/7K/8/8/7k b - - 0 1",
+            "plies": 22,
+            "outcome": "draw",
+            "digest": "d5df34d2c4be9189ff1a536de0dbb7d62a37ba83ab7cb9b7425284b742ded3b6"
+          },
+          {
+            "fen": "7k/4K3/8/8/8/2Q5/8/8 b - - 0 1",
+            "plies": 13,
+            "outcome": "draw",
+            "digest": "90db7dbac1313a8b01863e7cd72ec6af8dd454d003619e912974d284967a88ff"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "ec93fb2d1e8485c28b6b707e3db1d0f8fcc6ffd5b5a4a3a882b9b5b3155a1eb0"
+          },
+          {
+            "fen": "1R2k3/8/2K5/8/8/8/8/8 b - - 0 1",
+            "plies": 25,
+            "outcome": "draw",
+            "digest": "ae4be3de5110c804cb9d4b65528bc39a49567f38f518c9092a06408075e2f4a1"
+          },
+          {
+            "fen": "3r4/8/8/5k1K/8/8/8/8 w - - 0 1",
+            "plies": 23,
+            "outcome": "draw",
+            "digest": "c15489831a49c1b290b9c47629484b95a1da5abb1c8c825603dd7fd89eadd388"
+          },
+          {
+            "fen": "1K1k4/8/8/r7/8/8/8/8 w - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "8e59d431ff59422ac8fd4a41c1c4cb8f3c2d60a13e374e6ff7d06c8612379860"
+          }
+        ],
+        "stats": {
+          "legal": {
+            "hits": 8210,
+            "misses": 12785,
+            "evictions": 785,
+            "entries": 12000,
+            "capacity": 12000
+          },
+          "prediction": {
+            "hits": 5606,
+            "misses": 14723,
+            "evictions": 2723,
+            "entries": 12000,
+            "capacity": 12000
+          }
+        }
+      }
+    },
+    {
+      "cached": {
+        "seconds": 5.550239526999974,
+        "games": [
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "20e15d6c0aa6b210b6d64c0a07d591ae689a5251f477740dff190ef4fe1fc458"
+          },
+          {
+            "fen": "8/8/8/8/8/8/4K3/4R2k b - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "d71fce0372c08e98a2c8311fbbd044d770c8dc2210a72d73b2b76ff4a2f99f1a"
+          },
+          {
+            "fen": "8/8/6Q1/8/8/5K2/8/3k4 b - - 0 1",
+            "plies": 19,
+            "outcome": "draw",
+            "digest": "2320924a100cdb8127191942a6ba1d349a3d4255c7308548c8287dad82609953"
+          },
+          {
+            "fen": "8/1q6/8/8/5k2/8/8/5K2 b - - 0 1",
+            "plies": 4,
+            "outcome": "draw",
+            "digest": "4839cf1914797fb75f8bb74a9b4f5ec3208489dc9232abaa6c877a9a1861fa70"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "1a7331227f24406bd6e843ff3293ddf2ce43ba7da66d3943b628076941f91684"
+          },
+          {
+            "fen": "8/8/4r3/8/4k2K/8/8/8 w - - 0 1",
+            "plies": 17,
+            "outcome": "draw",
+            "digest": "c841e8e1a2dcdf6f0b5cb4197bf0f3dc55d2bbd59c01067e8145ff7ddcd35c65"
+          },
+          {
+            "fen": "8/8/r7/8/7K/8/8/7k b - - 0 1",
+            "plies": 22,
+            "outcome": "draw",
+            "digest": "d5df34d2c4be9189ff1a536de0dbb7d62a37ba83ab7cb9b7425284b742ded3b6"
+          },
+          {
+            "fen": "7k/4K3/8/8/8/2Q5/8/8 b - - 0 1",
+            "plies": 13,
+            "outcome": "draw",
+            "digest": "90db7dbac1313a8b01863e7cd72ec6af8dd454d003619e912974d284967a88ff"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "ec93fb2d1e8485c28b6b707e3db1d0f8fcc6ffd5b5a4a3a882b9b5b3155a1eb0"
+          },
+          {
+            "fen": "1R2k3/8/2K5/8/8/8/8/8 b - - 0 1",
+            "plies": 25,
+            "outcome": "draw",
+            "digest": "ae4be3de5110c804cb9d4b65528bc39a49567f38f518c9092a06408075e2f4a1"
+          },
+          {
+            "fen": "3r4/8/8/5k1K/8/8/8/8 w - - 0 1",
+            "plies": 23,
+            "outcome": "draw",
+            "digest": "c15489831a49c1b290b9c47629484b95a1da5abb1c8c825603dd7fd89eadd388"
+          },
+          {
+            "fen": "1K1k4/8/8/r7/8/8/8/8 w - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "8e59d431ff59422ac8fd4a41c1c4cb8f3c2d60a13e374e6ff7d06c8612379860"
+          }
+        ],
+        "stats": {
+          "legal": {
+            "hits": 8210,
+            "misses": 12785,
+            "evictions": 785,
+            "entries": 12000,
+            "capacity": 12000
+          },
+          "prediction": {
+            "hits": 5606,
+            "misses": 14723,
+            "evictions": 2723,
+            "entries": 12000,
+            "capacity": 12000
+          }
+        }
+      },
+      "uncached": {
+        "seconds": 6.246973104000006,
+        "games": [
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "20e15d6c0aa6b210b6d64c0a07d591ae689a5251f477740dff190ef4fe1fc458"
+          },
+          {
+            "fen": "8/8/8/8/8/8/4K3/4R2k b - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "d71fce0372c08e98a2c8311fbbd044d770c8dc2210a72d73b2b76ff4a2f99f1a"
+          },
+          {
+            "fen": "8/8/6Q1/8/8/5K2/8/3k4 b - - 0 1",
+            "plies": 19,
+            "outcome": "draw",
+            "digest": "2320924a100cdb8127191942a6ba1d349a3d4255c7308548c8287dad82609953"
+          },
+          {
+            "fen": "8/1q6/8/8/5k2/8/8/5K2 b - - 0 1",
+            "plies": 4,
+            "outcome": "draw",
+            "digest": "4839cf1914797fb75f8bb74a9b4f5ec3208489dc9232abaa6c877a9a1861fa70"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "1a7331227f24406bd6e843ff3293ddf2ce43ba7da66d3943b628076941f91684"
+          },
+          {
+            "fen": "8/8/4r3/8/4k2K/8/8/8 w - - 0 1",
+            "plies": 17,
+            "outcome": "draw",
+            "digest": "c841e8e1a2dcdf6f0b5cb4197bf0f3dc55d2bbd59c01067e8145ff7ddcd35c65"
+          },
+          {
+            "fen": "8/8/r7/8/7K/8/8/7k b - - 0 1",
+            "plies": 22,
+            "outcome": "draw",
+            "digest": "d5df34d2c4be9189ff1a536de0dbb7d62a37ba83ab7cb9b7425284b742ded3b6"
+          },
+          {
+            "fen": "7k/4K3/8/8/8/2Q5/8/8 b - - 0 1",
+            "plies": 13,
+            "outcome": "draw",
+            "digest": "90db7dbac1313a8b01863e7cd72ec6af8dd454d003619e912974d284967a88ff"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "ec93fb2d1e8485c28b6b707e3db1d0f8fcc6ffd5b5a4a3a882b9b5b3155a1eb0"
+          },
+          {
+            "fen": "1R2k3/8/2K5/8/8/8/8/8 b - - 0 1",
+            "plies": 25,
+            "outcome": "draw",
+            "digest": "ae4be3de5110c804cb9d4b65528bc39a49567f38f518c9092a06408075e2f4a1"
+          },
+          {
+            "fen": "3r4/8/8/5k1K/8/8/8/8 w - - 0 1",
+            "plies": 23,
+            "outcome": "draw",
+            "digest": "c15489831a49c1b290b9c47629484b95a1da5abb1c8c825603dd7fd89eadd388"
+          },
+          {
+            "fen": "1K1k4/8/8/r7/8/8/8/8 w - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "8e59d431ff59422ac8fd4a41c1c4cb8f3c2d60a13e374e6ff7d06c8612379860"
+          }
+        ]
+      }
+    },
+    {
+      "uncached": {
+        "seconds": 5.990208431999974,
+        "games": [
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "20e15d6c0aa6b210b6d64c0a07d591ae689a5251f477740dff190ef4fe1fc458"
+          },
+          {
+            "fen": "8/8/8/8/8/8/4K3/4R2k b - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "d71fce0372c08e98a2c8311fbbd044d770c8dc2210a72d73b2b76ff4a2f99f1a"
+          },
+          {
+            "fen": "8/8/6Q1/8/8/5K2/8/3k4 b - - 0 1",
+            "plies": 19,
+            "outcome": "draw",
+            "digest": "2320924a100cdb8127191942a6ba1d349a3d4255c7308548c8287dad82609953"
+          },
+          {
+            "fen": "8/1q6/8/8/5k2/8/8/5K2 b - - 0 1",
+            "plies": 4,
+            "outcome": "draw",
+            "digest": "4839cf1914797fb75f8bb74a9b4f5ec3208489dc9232abaa6c877a9a1861fa70"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "1a7331227f24406bd6e843ff3293ddf2ce43ba7da66d3943b628076941f91684"
+          },
+          {
+            "fen": "8/8/4r3/8/4k2K/8/8/8 w - - 0 1",
+            "plies": 17,
+            "outcome": "draw",
+            "digest": "c841e8e1a2dcdf6f0b5cb4197bf0f3dc55d2bbd59c01067e8145ff7ddcd35c65"
+          },
+          {
+            "fen": "8/8/r7/8/7K/8/8/7k b - - 0 1",
+            "plies": 22,
+            "outcome": "draw",
+            "digest": "d5df34d2c4be9189ff1a536de0dbb7d62a37ba83ab7cb9b7425284b742ded3b6"
+          },
+          {
+            "fen": "7k/4K3/8/8/8/2Q5/8/8 b - - 0 1",
+            "plies": 13,
+            "outcome": "draw",
+            "digest": "90db7dbac1313a8b01863e7cd72ec6af8dd454d003619e912974d284967a88ff"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "ec93fb2d1e8485c28b6b707e3db1d0f8fcc6ffd5b5a4a3a882b9b5b3155a1eb0"
+          },
+          {
+            "fen": "1R2k3/8/2K5/8/8/8/8/8 b - - 0 1",
+            "plies": 25,
+            "outcome": "draw",
+            "digest": "ae4be3de5110c804cb9d4b65528bc39a49567f38f518c9092a06408075e2f4a1"
+          },
+          {
+            "fen": "3r4/8/8/5k1K/8/8/8/8 w - - 0 1",
+            "plies": 23,
+            "outcome": "draw",
+            "digest": "c15489831a49c1b290b9c47629484b95a1da5abb1c8c825603dd7fd89eadd388"
+          },
+          {
+            "fen": "1K1k4/8/8/r7/8/8/8/8 w - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "8e59d431ff59422ac8fd4a41c1c4cb8f3c2d60a13e374e6ff7d06c8612379860"
+          }
+        ]
+      },
+      "cached": {
+        "seconds": 5.094408678999969,
+        "games": [
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "20e15d6c0aa6b210b6d64c0a07d591ae689a5251f477740dff190ef4fe1fc458"
+          },
+          {
+            "fen": "8/8/8/8/8/8/4K3/4R2k b - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "d71fce0372c08e98a2c8311fbbd044d770c8dc2210a72d73b2b76ff4a2f99f1a"
+          },
+          {
+            "fen": "8/8/6Q1/8/8/5K2/8/3k4 b - - 0 1",
+            "plies": 19,
+            "outcome": "draw",
+            "digest": "2320924a100cdb8127191942a6ba1d349a3d4255c7308548c8287dad82609953"
+          },
+          {
+            "fen": "8/1q6/8/8/5k2/8/8/5K2 b - - 0 1",
+            "plies": 4,
+            "outcome": "draw",
+            "digest": "4839cf1914797fb75f8bb74a9b4f5ec3208489dc9232abaa6c877a9a1861fa70"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "1a7331227f24406bd6e843ff3293ddf2ce43ba7da66d3943b628076941f91684"
+          },
+          {
+            "fen": "8/8/4r3/8/4k2K/8/8/8 w - - 0 1",
+            "plies": 17,
+            "outcome": "draw",
+            "digest": "c841e8e1a2dcdf6f0b5cb4197bf0f3dc55d2bbd59c01067e8145ff7ddcd35c65"
+          },
+          {
+            "fen": "8/8/r7/8/7K/8/8/7k b - - 0 1",
+            "plies": 22,
+            "outcome": "draw",
+            "digest": "d5df34d2c4be9189ff1a536de0dbb7d62a37ba83ab7cb9b7425284b742ded3b6"
+          },
+          {
+            "fen": "7k/4K3/8/8/8/2Q5/8/8 b - - 0 1",
+            "plies": 13,
+            "outcome": "draw",
+            "digest": "90db7dbac1313a8b01863e7cd72ec6af8dd454d003619e912974d284967a88ff"
+          },
+          {
+            "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "ec93fb2d1e8485c28b6b707e3db1d0f8fcc6ffd5b5a4a3a882b9b5b3155a1eb0"
+          },
+          {
+            "fen": "1R2k3/8/2K5/8/8/8/8/8 b - - 0 1",
+            "plies": 25,
+            "outcome": "draw",
+            "digest": "ae4be3de5110c804cb9d4b65528bc39a49567f38f518c9092a06408075e2f4a1"
+          },
+          {
+            "fen": "3r4/8/8/5k1K/8/8/8/8 w - - 0 1",
+            "plies": 23,
+            "outcome": "draw",
+            "digest": "c15489831a49c1b290b9c47629484b95a1da5abb1c8c825603dd7fd89eadd388"
+          },
+          {
+            "fen": "1K1k4/8/8/r7/8/8/8/8 w - - 0 1",
+            "plies": 40,
+            "outcome": "cap",
+            "digest": "8e59d431ff59422ac8fd4a41c1c4cb8f3c2d60a13e374e6ff7d06c8612379860"
+          }
+        ],
+        "stats": {
+          "legal": {
+            "hits": 8210,
+            "misses": 12785,
+            "evictions": 785,
+            "entries": 12000,
+            "capacity": 12000
+          },
+          "prediction": {
+            "hits": 5606,
+            "misses": 14723,
+            "evictions": 2723,
+            "entries": 12000,
+            "capacity": 12000
+          }
+        }
+      }
+    }
+  ]
+}
